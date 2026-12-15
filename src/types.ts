@@ -25,6 +25,8 @@ export interface SourceDocument {
   type: DocType;
   text: string;
   origin: 'demo' | 'upload' | 'paste';
+  /** Page count for uploaded PDFs, when known. */
+  pageCount?: number;
 }
 
 export type ItemKind = 'requirement' | 'hazard' | 'evidence';
@@ -65,7 +67,14 @@ export interface ChecklistResult {
   explanation: string;
 }
 
-export type View = 'dashboard' | 'documents' | 'extraction' | 'traceability' | 'checklist' | 'export';
+export type View =
+  | 'landing'
+  | 'dashboard'
+  | 'documents'
+  | 'extraction'
+  | 'traceability'
+  | 'checklist'
+  | 'export';
 
 let counter = 0;
 export function uid(prefix: string): string {

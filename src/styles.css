@@ -212,3 +212,29 @@ blockquote footer { color: var(--muted); font-size: 0.82rem; margin-top: 0.3rem;
   .hero h1 { font-size: 1.9rem; }
   .table { font-size: 0.85rem; }
 }
+
+/* Landing page */
+.landing-hero { padding: 2.6rem 0 1.6rem; max-width: 52rem; }
+.landing-eyebrow {
+  text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem;
+  font-weight: 700; color: var(--accent); margin: 0 0 0.6rem;
+}
+.landing-hero h1 { font-size: 2.7rem; line-height: 1.12; margin: 0 0 0.8rem; letter-spacing: -0.02em; }
+.deadline {
+  background: var(--warn-bg); border: 1px solid #ecd9ae; color: #6b4a00;
+  border-radius: 8px; padding: 0.8rem 1rem; max-width: 46rem;
+}
+.btn.large { padding: 0.75rem 1.3rem; font-size: 1.02rem; text-decoration: none; display: inline-block; }
+a.btn { text-decoration: none; display: inline-block; }
+.small { font-size: 0.85rem; }
+.landing-section { margin: 2.2rem 0; }
+.landing-section h2 { font-size: 1.55rem; margin: 0 0 0.9rem; letter-spacing: -0.01em; }
+.checklist { margin: 0; padding-left: 1.2rem; }
+.checklist li { margin-bottom: 0.45rem; }
+.price-card .price { font-size: 1.7rem; font-weight: 700; margin: 0.3rem 0; }
+.error-list { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+
+@media (max-width: 640px) {
+  .landing-hero { padding-top: 1.4rem; }
+  .landing-hero h1 { font-size: 2rem; }
+}

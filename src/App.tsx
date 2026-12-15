@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { DocType, ExtractedItem, ReviewStatus, SourceDocument, View } from './types';
 import { DEMO_DOCUMENTS } from './data/demo';
 import { extractLocally } from './services/extract';
@@ -10,6 +10,18 @@ import ExtractionReview from './components/ExtractionReview';
 import Traceability from './components/Traceability';
 import Checklist from './components/Checklist';
 import ExportPanel from './components/ExportPanel';
+import Landing from './components/Landing';
+
+const APP_VIEWS: View[] = [
+  'dashboard', 'documents', 'extraction', 'traceability', 'checklist', 'export',
+];
+
+function viewFromHash(): View {
+  const hash = window.location.hash.replace(/^#\/?/, '');
+  if (hash === '' || hash === 'landing') return 'landing';
+  const candidate = hash.replace(/^app\/?/, '') as View;
+  return APP_VIEWS.includes(candidate) ? candidate : 'landing';
+}
 
 const NAV: { view: View; label: string }[] = [
   { view: 'dashboard', label: 'Dashboard' },
@@ -21,7 +33,19 @@ const NAV: { view: View; label: string }[] = [
 ];
 
 export default function App() {
-  const [view, setView] = useState<View>('dashboard');
+  const [view, setViewState] = useState<View>(() => viewFromHash());
+
+  function setView(next: View) {
+    setViewState(next);
+    const hash = next === 'landing' ? '#/' : `#/app/${next}`;
+    if (window.location.hash !== hash) window.location.hash = hash;
+  }
+
+  useEffect(() => {
+    const onHashChange = () => setViewState(viewFromHash());
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
   const [documents, setDocuments] = useState<SourceDocument[]>([]);
   const [items, setItems] = useState<ExtractedItem[]>([]);
   const [links, setLinks] = useState<Record<string, string[]>>({});
@@ -82,11 +106,17 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand" onClick={() => setView('dashboard')}>
+        <div className="brand" onClick={() => setView('landing')}>
           <span className="brand-mark">EP</span>
           <span>EvidencePack</span>
         </div>
         <nav>
+          <button
+            className={view === 'landing' ? 'nav-btn active' : 'nav-btn'}
+            onClick={() => setView('landing')}
+          >
+            Audit sprint
+          </button>
           {NAV.map((n) => (
             <button
               key={n.view}
@@ -100,8 +130,11 @@ export default function App() {
       </header>
 
       <main className="container">
-        {notice && <p className="notice" role="status">{notice}</p>}
+        {notice && view !== 'landing' && <p className="notice" role="status">{notice}</p>}
 
+        {view === 'landing' && (
+          <Landing onTryDemo={loadDemo} onOpenApp={() => setView('dashboard')} />
+        )}
         {view === 'dashboard' && (
           <Dashboard
             documents={documents}

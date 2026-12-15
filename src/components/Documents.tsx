@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { DocType, SourceDocument } from '../types';
 import { DOC_TYPE_LABELS, uid } from '../types';
+import { extractDocxText, extractPdfText, isDocx, isPdf } from '../services/ingest';
 
 interface Props {
   documents: SourceDocument[];
@@ -31,21 +32,44 @@ export default function Documents({
   const [pasteName, setPasteName] = useState('');
   const [pasteText, setPasteText] = useState('');
   const [pasteType, setPasteType] = useState<DocType>('requirement-spec');
+  const [parsing, setParsing] = useState(false);
+  const [fileErrors, setFileErrors] = useState<string[]>([]);
 
   async function handleFiles(files: FileList | null) {
-    if (!files) return;
+    if (!files || files.length === 0) return;
+    setParsing(true);
+    setFileErrors([]);
     const docs: SourceDocument[] = [];
+    const errors: string[] = [];
     for (const file of Array.from(files)) {
-      const text = await file.text();
-      docs.push({
-        id: uid('doc'),
-        name: file.name,
-        type: guessType(file.name, text),
-        text,
-        origin: 'upload',
-      });
+      try {
+        let text: string;
+        let pageCount: number | undefined;
+        if (isPdf(file)) {
+          ({ text, pageCount } = await extractPdfText(file));
+        } else if (isDocx(file)) {
+          ({ text } = await extractDocxText(file));
+        } else {
+          text = await file.text();
+        }
+        if (!text.trim()) throw new Error('File contains no readable text.');
+        docs.push({
+          id: uid('doc'),
+          name: file.name,
+          type: guessType(file.name, text),
+          text,
+          origin: 'upload',
+          pageCount,
+        });
+      } catch (err) {
+        errors.push(
+          `${file.name}: ${err instanceof Error ? err.message : 'could not be read.'}`,
+        );
+      }
     }
-    onAdd(docs);
+    if (docs.length > 0) onAdd(docs);
+    setFileErrors(errors);
+    setParsing(false);
   }
 
   function handlePaste() {
@@ -65,10 +89,19 @@ export default function Documents({
     <div>
       <h2>Document intake</h2>
       <p className="muted">
-        Upload .txt, .md, .csv or .json files, paste text, or load the synthetic demo
-        dataset (fictional PackMaster PM-450 packaging machine). Files are read in your
-        browser; in demo mode nothing leaves this page.
+        Upload PDF, DOCX, .txt, .md, .csv or .json files, paste text, or load the
+        synthetic demo dataset (fictional PackMaster PM-450 packaging machine). PDF
+        and DOCX parsing happens locally in your browser; in demo mode nothing
+        leaves this page.
       </p>
+      {fileErrors.length > 0 && (
+        <div className="notice" role="alert">
+          <strong>Some files could not be read:</strong>
+          <ul className="error-list">
+            {fileErrors.map((e) => <li key={e}>{e}</li>)}
+          </ul>
+        </div>
+      )}
 
       <div className="grid-2">
         <section className="card">
@@ -76,9 +109,14 @@ export default function Documents({
           <input
             type="file"
             multiple
-            accept=".txt,.md,.csv,.json,text/plain,text/markdown"
-            onChange={(e) => handleFiles(e.target.files)}
+            disabled={parsing}
+            accept=".pdf,.docx,.txt,.md,.csv,.json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
+            onChange={(e) => {
+              void handleFiles(e.target.files);
+              e.target.value = '';
+            }}
           />
+          {parsing && <p className="muted" role="status">Reading files locally...</p>}
           <h3 style={{ marginTop: '1.2rem' }}>Demo dataset</h3>
           <p className="muted">Four documents with deliberate gaps (no declaration, no drawings, two untested requirements).</p>
           <button className="btn" onClick={onLoadDemo}>Load demo dataset</button>
@@ -129,7 +167,10 @@ export default function Documents({
                       ))}
                     </select>
                   </td>
-                  <td>{d.text.length.toLocaleString()} chars</td>
+                  <td>
+                    {d.text.length.toLocaleString()} chars
+                    {d.pageCount ? ` · ${d.pageCount} page${d.pageCount === 1 ? '' : 's'}` : ''}
+                  </td>
                   <td>{d.origin}</td>
                   <td><button className="btn small danger" onClick={() => onRemove(d.id)}>Remove</button></td>
                 </tr>

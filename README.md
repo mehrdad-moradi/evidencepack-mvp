@@ -15,10 +15,21 @@ before that deadline without migrating to a heavyweight ALM suite.
 
 ## Features
 
+- **Landing page** — entry view presenting the evidence audit-sprint offer
+  (problem, how it works, deliverables, pricing, FAQ) with "Try the demo"
+  and booking CTAs. The booking form builds a `mailto:` link; replace the
+  placeholder `hello@example.com` in `src/components/Landing.tsx`
+  (`CONTACT_EMAIL`) with the real contact address before publishing.
+  Hash routing: `#/` landing, `#/app/<view>` for app views.
 - **Dashboard** — completeness score, document/requirement/evidence/gap counts.
-- **Document intake** — upload `.txt` / `.md` / `.csv` / `.json`, paste text, or
+- **Document intake** — upload **PDF** (text extracted locally in the browser
+  with pdf.js, page count shown, page markers kept in the text), **DOCX**
+  (extracted locally with mammoth), `.txt` / `.md` / `.csv` / `.json`, paste
+  text, or
   load the built-in synthetic demo dataset (fictional "PackMaster PM-450"
-  packaging machine with deliberate gaps). Documents are type-tagged
+  packaging machine with deliberate gaps). PDF/DOCX parsing is browser-local;
+  scanned-image PDFs without a text layer are reported as unreadable (no OCR
+  yet). Documents are type-tagged
   (requirement spec, test report, manual, risk assessment, drawing,
   calculation, declaration, other).
 - **Extraction with citations** — requirements (`REQ-001`), hazards and
@@ -45,8 +56,9 @@ npm install
 npm run dev
 ```
 
-Then open the URL Vite prints (usually http://localhost:5173) and click
-**Load demo dataset**.
+Then open the URL Vite prints (usually http://localhost:5173) — you land on
+the audit-sprint landing page; click **Try the demo** to load the synthetic
+dataset in the app.
 
 Production build:
 
@@ -112,11 +124,13 @@ evidencepack-mvp/
     │   ├── demo.ts       # synthetic demo dataset
     │   └── checklist.ts  # Machinery Regulation checklist definitions
     ├── services/
+    │   ├── ingest.ts     # browser-local PDF (pdf.js) / DOCX (mammoth) parsing
     │   ├── extract.ts    # local heuristic extraction (demo mode)
     │   ├── gemini.ts     # Gemini extraction via @google/genai
     │   ├── analysis.ts   # traceability links, checklist, completeness score
     │   └── exportPack.ts # Markdown evidence pack generation + download
     └── components/
+        ├── Landing.tsx   # audit-sprint landing page (entry view)
         ├── Dashboard.tsx
         ├── Documents.tsx
         ├── ExtractionReview.tsx
@@ -127,7 +141,8 @@ evidencepack-mvp/
 
 ## Roadmap
 
-- PDF/DOCX ingestion with layout-aware citation anchors (page + paragraph).
+- OCR for scanned PDFs; layout-aware citation anchors (page + paragraph)
+  beyond the current page markers.
 - EHSR-by-EHSR mapping (Annex III) and harmonised-standards suggestions.
 - ISO 26262 / ASPICE evidence templates for automotive suppliers.
 - Fault-injection evidence module: generate and attach simulation-based
