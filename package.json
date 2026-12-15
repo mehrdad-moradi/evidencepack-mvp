@@ -1,0 +1,30 @@
+{
+  "name": "evidencepack-mvp",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "EvidencePack \u2014 AI copilot that turns scattered engineering documents into an audit-ready technical file for EU machinery / CE compliance.",
+  "scripts": {
+    "build": "tsc -b && vite build",
+    "dev": "vite",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@google/genai": "1.29.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.3",
+    "@types/react-dom": "18.3.0",
+    "@vitejs/plugin-react": "4.3.2",
+    "typescript": "5.6.2",
+    "vite": "5.4.8"
+  },
+  "overrides": {
+    "@babel/core": "7.25.2",
+    "@babel/helpers": "7.25.0",
+    "@babel/plugin-transform-react-jsx-self": "7.24.7",
+    "@babel/plugin-transform-react-jsx-source": "7.24.7"
+  }
+}

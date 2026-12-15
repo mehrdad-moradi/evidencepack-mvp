@@ -1,0 +1,143 @@
+import { useState } from 'react';
+import type { DocType, SourceDocument } from '../types';
+import { DOC_TYPE_LABELS, uid } from '../types';
+
+interface Props {
+  documents: SourceDocument[];
+  onAdd: (docs: SourceDocument[]) => void;
+  onRemove: (id: string) => void;
+  onRetag: (id: string, type: DocType) => void;
+  onLoadDemo: () => void;
+  onExtract: () => void;
+  extracting: boolean;
+  geminiConfigured: boolean;
+}
+
+function guessType(name: string, text: string): DocType {
+  const hay = `${name} ${text.slice(0, 500)}`.toLowerCase();
+  if (/declaration of conformity/.test(hay)) return 'declaration';
+  if (/risk assessment|hazard/.test(hay)) return 'risk-assessment';
+  if (/test report|validation test|result: pass/.test(hay)) return 'test-report';
+  if (/instructions for use|user manual|operator manual/.test(hay)) return 'manual';
+  if (/requirement/.test(hay)) return 'requirement-spec';
+  if (/drawing|schematic|diagram/.test(hay)) return 'drawing';
+  if (/calculation/.test(hay)) return 'calculation';
+  return 'other';
+}
+
+export default function Documents({
+  documents, onAdd, onRemove, onRetag, onLoadDemo, onExtract, extracting, geminiConfigured,
+}: Props) {
+  const [pasteName, setPasteName] = useState('');
+  const [pasteText, setPasteText] = useState('');
+  const [pasteType, setPasteType] = useState<DocType>('requirement-spec');
+
+  async function handleFiles(files: FileList | null) {
+    if (!files) return;
+    const docs: SourceDocument[] = [];
+    for (const file of Array.from(files)) {
+      const text = await file.text();
+      docs.push({
+        id: uid('doc'),
+        name: file.name,
+        type: guessType(file.name, text),
+        text,
+        origin: 'upload',
+      });
+    }
+    onAdd(docs);
+  }
+
+  function handlePaste() {
+    if (!pasteText.trim()) return;
+    onAdd([{
+      id: uid('doc'),
+      name: pasteName.trim() || 'Pasted document',
+      type: pasteType,
+      text: pasteText,
+      origin: 'paste',
+    }]);
+    setPasteName('');
+    setPasteText('');
+  }
+
+  return (
+    <div>
+      <h2>Document intake</h2>
+      <p className="muted">
+        Upload .txt, .md, .csv or .json files, paste text, or load the synthetic demo
+        dataset (fictional PackMaster PM-450 packaging machine). Files are read in your
+        browser; in demo mode nothing leaves this page.
+      </p>
+
+      <div className="grid-2">
+        <section className="card">
+          <h3>Upload files</h3>
+          <input
+            type="file"
+            multiple
+            accept=".txt,.md,.csv,.json,text/plain,text/markdown"
+            onChange={(e) => handleFiles(e.target.files)}
+          />
+          <h3 style={{ marginTop: '1.2rem' }}>Demo dataset</h3>
+          <p className="muted">Four documents with deliberate gaps (no declaration, no drawings, two untested requirements).</p>
+          <button className="btn" onClick={onLoadDemo}>Load demo dataset</button>
+        </section>
+
+        <section className="card">
+          <h3>Paste document text</h3>
+          <label>
+            Name
+            <input value={pasteName} onChange={(e) => setPasteName(e.target.value)} placeholder="e.g. Requirements v3" />
+          </label>
+          <label>
+            Type
+            <select value={pasteType} onChange={(e) => setPasteType(e.target.value as DocType)}>
+              {Object.entries(DOC_TYPE_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Text
+            <textarea rows={7} value={pasteText} onChange={(e) => setPasteText(e.target.value)} placeholder={'REQ-001: The machine shall...'} />
+          </label>
+          <button className="btn" onClick={handlePaste} disabled={!pasteText.trim()}>Add document</button>
+        </section>
+      </div>
+
+      <section className="card">
+        <div className="row-between">
+          <h3>Documents ({documents.length})</h3>
+          <button className="btn primary" onClick={onExtract} disabled={documents.length === 0 || extracting}>
+            {extracting ? 'Extracting...' : geminiConfigured ? 'Extract with Gemini' : 'Extract (local demo mode)'}
+          </button>
+        </div>
+        {documents.length === 0 ? (
+          <p className="muted">No documents yet.</p>
+        ) : (
+          <table className="table">
+            <thead><tr><th>Name</th><th>Type</th><th>Size</th><th>Origin</th><th /></tr></thead>
+            <tbody>
+              {documents.map((d) => (
+                <tr key={d.id}>
+                  <td>{d.name}</td>
+                  <td>
+                    <select value={d.type} onChange={(e) => onRetag(d.id, e.target.value as DocType)}>
+                      {Object.entries(DOC_TYPE_LABELS).map(([value, label]) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
+                    </select>
+                  </td>
+                  <td>{d.text.length.toLocaleString()} chars</td>
+                  <td>{d.origin}</td>
+                  <td><button className="btn small danger" onClick={() => onRemove(d.id)}>Remove</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </div>
+  );
+}
