@@ -160,7 +160,14 @@ export interface DocDraft {
   signatoryFunction: string;
   place: string;
   date: string;
+  /** Language of the generated DoC draft. */
+  language: DocLanguage;
 }
+
+export type DocLanguage = 'en' | 'nl' | 'fr' | 'de';
+export const DOC_LANGUAGE_LABELS: Record<DocLanguage, string> = {
+  en: 'English', nl: 'Nederlands', fr: 'Français', de: 'Deutsch',
+};
 
 export interface ActivityEntry {
   id: string;
@@ -186,6 +193,57 @@ export interface GapMeta {
   dueDate: string;
 }
 
+export interface CustomGap {
+  id: string;
+  title: string;
+  detail: string;
+  severity: 'high' | 'medium' | 'low';
+  source: string;
+}
+
+/** Delta-check wizard answers, keyed by question id. */
+export type DeltaAnswers = Record<string, string>;
+
+export interface DeltaState {
+  answers: DeltaAnswers;
+  completedAt: string;
+  importedDeltaIds: string[];
+}
+
+export type LangDocStatus = 'missing' | 'draft' | 'translated' | 'reviewed' | 'published';
+export const LANG_STATUS_LABELS: Record<LangDocStatus, string> = {
+  missing: 'Missing', draft: 'Draft (source)', translated: 'Translated',
+  reviewed: 'Reviewed', published: 'Published',
+};
+
+export interface LangCell {
+  status: LangDocStatus;
+  owner: string;
+  dueDate: string;
+}
+
+export interface PaperRequest {
+  id: string;
+  date: string;
+  requester: string;
+  language: string;
+  fulfilled: boolean;
+  fulfilledDate: string;
+}
+
+export interface LanguageState {
+  markets: string[];
+  /** Key: `${docRowId}:${languageCode}` */
+  cells: Record<string, LangCell>;
+  /** Annex III 1.7.4 instructions checklist: item id -> present/missing + note */
+  instructions: Record<string, { status: 'present' | 'missing' | 'not-applicable'; note: string }>;
+  noiseDb: string;
+  vibration: string;
+  digitalUrl: string;
+  nameplate: { manufacturer: string; model: string; serial: string; year: string };
+  paperRequests: PaperRequest[];
+}
+
 export interface ProjectState {
   documents: SourceDocument[];
   items: ExtractedItem[];
@@ -203,6 +261,9 @@ export interface ProjectState {
   snapshots: Snapshot[];
   gapMeta: Record<string, GapMeta>;
   actor: string;
+  delta: DeltaState;
+  customGaps: CustomGap[];
+  languages: LanguageState;
 }
 
 export interface ChecklistResult {
@@ -223,7 +284,9 @@ export type View =
   | 'gaps'
   | 'declaration'
   | 'activity'
-  | 'export';
+  | 'export'
+  | 'delta'
+  | 'languages';
 
 let counter = 0;
 export function uid(prefix: string): string {

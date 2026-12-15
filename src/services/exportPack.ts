@@ -1,6 +1,6 @@
 import type {
   ActivityEntry, ChecklistResult, CyberEntry, DocDraft, EhsrEntry,
-  ExtractedItem, RiskRow, SoftwareItem, SourceDocument, StandardEntry,
+  DocLanguage, ExtractedItem, RiskRow, SoftwareItem, SourceDocument, StandardEntry,
 } from '../types';
 import { OJ_STATUS_LABELS } from '../types';
 import { CYBER_ITEMS, EHSR_GROUPS } from '../data/checklist';
@@ -126,34 +126,123 @@ export function buildEvidencePackMarkdown(args: PackArgs): string {
   return L.join('\n');
 }
 
-/** Annex V Part A structured draft text, clearly marked DRAFT. */
-export function buildDocText(d: DocDraft): string {
-  const v = (s: string, label: string) => s.trim() || `[to complete: ${label}]`;
+interface DocStrings {
+  draft: string; title: string; annex: string; toComplete: string;
+  product: string; model: string; serial: string; manufacturer: string;
+  authorisedRep: string; installation: string; soleResponsibility: string;
+  object: string; conformity: string; standards: string; notifiedBody: string;
+  procedure: string; additional: string; signedFor: string; placeDate: string;
+  name: string; function: string; signature: string; footer: string;
+}
+
+const DOC_STRINGS: Record<DocLanguage, DocStrings> = {
+  en: {
+    draft: 'DRAFT — NOT SIGNED — FOR REVIEW ONLY',
+    title: 'EU DECLARATION OF CONFORMITY',
+    annex: '(Annex V Part A, Regulation (EU) 2023/1230)',
+    toComplete: 'to complete',
+    product: 'Product / model / serial', model: 'model', serial: 'serial',
+    manufacturer: 'Manufacturer', authorisedRep: 'Authorised representative',
+    installation: 'Installation address (permanently installed lifting machinery only)',
+    soleResponsibility: 'This declaration of conformity is issued under the sole responsibility of the manufacturer.',
+    object: 'Object of the declaration',
+    conformity: 'The object of the declaration is in conformity with',
+    standards: 'Harmonised standards / common specifications / other technical specifications applied',
+    notifiedBody: 'Notified body (where applicable)',
+    procedure: 'Conformity assessment procedure: internal production control (Module A), where applicable.',
+    additional: 'Additional information',
+    signedFor: 'Signed for and on behalf of', placeDate: 'Place and date of issue',
+    name: 'Name', function: 'Function', signature: 'Signature',
+    footer: 'DRAFT — verify against Annex V Part A and sign only when the technical file is complete.',
+  },
+  nl: {
+    draft: 'ONTWERP — NIET ONDERTEKEND — ALLEEN VOOR BEOORDELING',
+    title: 'EU-CONFORMITEITSVERKLARING',
+    annex: '(Bijlage V, deel A, Verordening (EU) 2023/1230)',
+    toComplete: 'in te vullen',
+    product: 'Product / model / serienummer', model: 'model', serial: 'serienummer',
+    manufacturer: 'Fabrikant', authorisedRep: 'Gemachtigde',
+    installation: 'Installatieadres (alleen voor permanent geïnstalleerde hijsmachines)',
+    soleResponsibility: 'Deze conformiteitsverklaring wordt afgegeven onder de uitsluitende verantwoordelijkheid van de fabrikant.',
+    object: 'Voorwerp van de verklaring',
+    conformity: 'Het voorwerp van de verklaring is in overeenstemming met',
+    standards: 'Toegepaste geharmoniseerde normen / gemeenschappelijke specificaties / andere technische specificaties',
+    notifiedBody: 'Aangemelde instantie (indien van toepassing)',
+    procedure: 'Conformiteitsbeoordelingsprocedure: interne productiecontrole (module A), indien van toepassing.',
+    additional: 'Aanvullende informatie',
+    signedFor: 'Ondertekend voor en namens', placeDate: 'Plaats en datum van afgifte',
+    name: 'Naam', function: 'Functie', signature: 'Handtekening',
+    footer: 'ONTWERP — controleer tegen bijlage V, deel A, en onderteken pas wanneer het technisch dossier volledig is.',
+  },
+  fr: {
+    draft: 'PROJET — NON SIGNÉ — POUR EXAMEN UNIQUEMENT',
+    title: 'DÉCLARATION UE DE CONFORMITÉ',
+    annex: '(Annexe V, partie A, règlement (UE) 2023/1230)',
+    toComplete: 'à compléter',
+    product: 'Produit / modèle / numéro de série', model: 'modèle', serial: 'numéro de série',
+    manufacturer: 'Fabricant', authorisedRep: 'Mandataire',
+    installation: "Adresse d'installation (machines de levage installées à demeure uniquement)",
+    soleResponsibility: 'La présente déclaration de conformité est établie sous la seule responsabilité du fabricant.',
+    object: 'Objet de la déclaration',
+    conformity: "L'objet de la déclaration est conforme à",
+    standards: 'Normes harmonisées / spécifications communes / autres spécifications techniques appliquées',
+    notifiedBody: 'Organisme notifié (le cas échéant)',
+    procedure: "Procédure d'évaluation de la conformité : contrôle interne de la production (module A), le cas échéant.",
+    additional: 'Informations complémentaires',
+    signedFor: 'Signé pour et au nom de', placeDate: 'Lieu et date de délivrance',
+    name: 'Nom', function: 'Fonction', signature: 'Signature',
+    footer: "PROJET — vérifier par rapport à l'annexe V, partie A, et ne signer que lorsque le dossier technique est complet.",
+  },
+  de: {
+    draft: 'ENTWURF — NICHT UNTERZEICHNET — NUR ZUR PRÜFUNG',
+    title: 'EU-KONFORMITÄTSERKLÄRUNG',
+    annex: '(Anhang V Teil A, Verordnung (EU) 2023/1230)',
+    toComplete: 'auszufüllen',
+    product: 'Produkt / Modell / Seriennummer', model: 'Modell', serial: 'Seriennummer',
+    manufacturer: 'Hersteller', authorisedRep: 'Bevollmächtigter',
+    installation: 'Installationsadresse (nur für fest installierte Hebemaschinen)',
+    soleResponsibility: 'Diese Konformitätserklärung wird unter der alleinigen Verantwortung des Herstellers ausgestellt.',
+    object: 'Gegenstand der Erklärung',
+    conformity: 'Der Gegenstand der Erklärung ist konform mit',
+    standards: 'Angewandte harmonisierte Normen / gemeinsame Spezifikationen / andere technische Spezifikationen',
+    notifiedBody: 'Notifizierte Stelle (falls zutreffend)',
+    procedure: 'Konformitätsbewertungsverfahren: interne Fertigungskontrolle (Modul A), falls zutreffend.',
+    additional: 'Zusätzliche Angaben',
+    signedFor: 'Unterzeichnet für und im Namen von', placeDate: 'Ort und Datum der Ausstellung',
+    name: 'Name', function: 'Funktion', signature: 'Unterschrift',
+    footer: 'ENTWURF — gegen Anhang V Teil A prüfen und erst unterzeichnen, wenn die technischen Unterlagen vollständig sind.',
+  },
+};
+
+/** Annex V Part A structured draft text, clearly marked DRAFT, NL/FR/DE/EN. */
+export function buildDocText(d: DocDraft, lang: DocLanguage = d.language ?? 'en'): string {
+  const t = DOC_STRINGS[lang] ?? DOC_STRINGS.en;
+  const v = (s: string, label: string) => s.trim() || `[${t.toComplete}: ${label}]`;
   return [
-    'DRAFT — NOT SIGNED — FOR REVIEW ONLY',
+    t.draft,
     '',
-    'EU DECLARATION OF CONFORMITY',
-    '(Annex V Part A, Regulation (EU) 2023/1230)',
+    t.title,
+    t.annex,
     '',
-    `1. Product / model / serial: ${v(d.machineDescription, 'machine description')} — model ${v(d.model, 'model')}, serial ${v(d.serial, 'serial number')}`,
-    `2. Manufacturer: ${v(d.manufacturer, 'manufacturer name and address')}`,
-    `   Authorised representative: ${d.authorisedRep.trim() || '—'}`,
-    '3. Installation address (permanently installed lifting machinery only): —',
-    '4. This declaration of conformity is issued under the sole responsibility of the manufacturer.',
-    `5. Object of the declaration: ${v(d.machineDescription, 'identification allowing traceability')}, model ${v(d.model, 'model')}, serial ${v(d.serial, 'serial')}`,
-    `6. The object of the declaration is in conformity with: ${v(d.legislation, 'Union harmonisation legislation')}`,
-    `7. Harmonised standards / common specifications / other technical specifications applied: ${v(d.standardsApplied, 'standards applied, incl. parts where partial')}`,
-    `8. Notified body (where applicable): ${d.notifiedBody.trim() || '—'}`,
-    '9. Conformity assessment procedure: internal production control (Module A), where applicable.',
-    '10. Additional information: —',
+    `1. ${t.product}: ${v(d.machineDescription, t.object)} — ${t.model} ${v(d.model, t.model)}, ${t.serial} ${v(d.serial, t.serial)}`,
+    `2. ${t.manufacturer}: ${v(d.manufacturer, t.manufacturer)}`,
+    `   ${t.authorisedRep}: ${d.authorisedRep.trim() || '—'}`,
+    `3. ${t.installation}: —`,
+    `4. ${t.soleResponsibility}`,
+    `5. ${t.object}: ${v(d.machineDescription, t.object)}, ${t.model} ${v(d.model, t.model)}, ${t.serial} ${v(d.serial, t.serial)}`,
+    `6. ${t.conformity}: ${v(d.legislation, 'Union harmonisation legislation')}`,
+    `7. ${t.standards}: ${v(d.standardsApplied, t.standards)}`,
+    `8. ${t.notifiedBody}: ${d.notifiedBody.trim() || '—'}`,
+    `9. ${t.procedure}`,
+    `10. ${t.additional}: —`,
     '',
-    `Signed for and on behalf of: ${v(d.manufacturer, 'manufacturer')}`,
-    `Place and date of issue: ${v(d.place, 'place')}, ${v(d.date, 'date')}`,
-    `Name: ${v(d.signatoryName, 'signatory name')}`,
-    `Function: ${v(d.signatoryFunction, 'signatory function')}`,
-    'Signature: ___________________________',
+    `${t.signedFor}: ${v(d.manufacturer, t.manufacturer)}`,
+    `${t.placeDate}: ${v(d.place, t.placeDate)}, ${v(d.date, t.placeDate)}`,
+    `${t.name}: ${v(d.signatoryName, t.name)}`,
+    `${t.function}: ${v(d.signatoryFunction, t.function)}`,
+    `${t.signature}: ___________________________`,
     '',
-    'DRAFT — verify against Annex V Part A and sign only when the technical file is complete.',
+    t.footer,
   ].join('\n');
 }
 
@@ -202,11 +291,13 @@ export function markdownToHtml(md: string, title: string): string {
 }
 
 export function buildDocHtml(d: DocDraft): string {
+  const lang = d.language ?? 'en';
   const body = buildDocText(d)
     .split('\n')
-    .map((l) => (l.startsWith('DRAFT') ? `<p class="draft">${htmlEsc(l)}</p>` : l.trim() ? `<p>${htmlEsc(l)}</p>` : ''))
+    .map((l, i) => (i === 0 || l.startsWith('DRAFT') || l.startsWith('ONTWERP') || l.startsWith('PROJET') || l.startsWith('ENTWURF')
+      ? `<p class="draft">${htmlEsc(l)}</p>` : l.trim() ? `<p>${htmlEsc(l)}</p>` : ''))
     .join('\n');
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>EU Declaration of Conformity — DRAFT</title><style>${PRINT_CSS}</style></head><body>${body}</body></html>`;
+  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><title>EU Declaration of Conformity — DRAFT (${lang.toUpperCase()})</title><style>${PRINT_CSS}</style></head><body>${body}</body></html>`;
 }
 
 /** Open printable HTML in a new tab for print-to-PDF. */

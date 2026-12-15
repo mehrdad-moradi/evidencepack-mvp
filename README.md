@@ -75,7 +75,8 @@ before that deadline without migrating to a heavyweight ALM suite.
   1.1.9/1.2.1: corruption protection, intervention logging, updates) with a
   **safety-software inventory** (name/version/source availability on reasoned
   request, Annex IV(m)). **Annex V EU Declaration of Conformity draft**
-  generator (form → printable/Word/text, clearly marked DRAFT).
+  generator (form → printable/Word/text, clearly marked DRAFT, in
+  **NL/FR/DE/EN**).
 - **ISO 12100 risk register** — hazard, life phase, zone, hazardous
   situation, severity × probability before/after, three-step risk-reduction
   measures, residual-risk-to-instructions flag, safety function with required
@@ -86,9 +87,29 @@ before that deadline without migrating to a heavyweight ALM suite.
   application, withdrawn flag, with warnings (only OJ-cited-under-Regulation
   standards give presumption, Art. 20). Seeded with EN ISO 12100, EN ISO
   13849-1, EN 60204-1, EN ISO 14120 as examples to verify.
-- **Gap dashboard** — gaps grouped by Annex IV reference / traceability /
-  residual risk / standards, counts by status, residual-risk summary, and an
-  editable **owner + due date** per gap with overdue highlighting.
+- **Gap dashboard** — gaps grouped by Annex IV reference / delta check /
+  traceability / residual risk / standards, counts by status, residual-risk
+  summary, and an editable **owner + due date** per gap with overdue
+  highlighting.
+- **Free delta check** (`#/app/delta`, landing hero CTA) — 18-question
+  applicability & conformity-route wizard: product type, Annex I Part A/B
+  screening, Article 25 module indication in plain language, and screening
+  flags for EMC / LVD / ATEX / PED / RED / CRA / AI Act / GPSR. Output is a
+  personalised Directive 2006/42/EC → Regulation (EU) 2023/1230 delta list
+  with severity and indicative readiness score; deltas import into the gap
+  dashboard, result exports as Markdown/print/JSON, answers persist in the
+  project. Guidance only, not legal advice. Example answers included.
+- **Languages & instructions pack** (`#/app/languages`) — target-market
+  selector (all EU states) deriving required instruction/DoC/warning/UI
+  languages (Belgium NL/FR/DE with regional note), translation-status matrix
+  (missing → draft → translated → reviewed → published) with owner/due date,
+  overdue highlighting, completion % and CSV export. **DoC draft templates in
+  Dutch, French, German and English** (Annex V fixed phrases translated).
+  Annex III 1.7.4 **instructions builder** checklist with residual-risk
+  warnings auto-pulled from the risk register and noise/vibration declaration
+  fields; outline export Markdown/Word/print. **QR/nameplate helper** for
+  digital instructions (QR generated locally, printable sheet + SVG) and an
+  Article 10(7) **paper-copy request log** with CSV export.
 - **Local persistence & auditability** — project auto-saves in **IndexedDB**
   (browser-local, no backend) and restores on load; **project file
   export/import (JSON)**; append-only **activity log with SHA-256 hash chain**
@@ -192,6 +213,8 @@ evidencepack-mvp/
     │   ├── analysis.ts   # traceability, Annex IV checklist, risk/PL helpers, score
     │   ├── storage.ts    # IndexedDB persistence + project normalisation
     │   ├── activity.ts   # SHA-256 hash-chained activity log
+    │   ├── delta.ts      # applicability/route wizard + delta-check rules
+    │   ├── languages.ts  # market→language derivation, instructions builder
     │   ├── csv.ts        # CSV import/export (Excel-compatible)
     │   └── exportPack.ts # pack Markdown/HTML/Word/print + DoC draft text
     └── components/
@@ -203,7 +226,9 @@ evidencepack-mvp/
         ├── RiskRegister.tsx  # ISO 12100 register + PLr/PL check
         ├── Standards.tsx     # standards register + OJ warnings
         ├── Gaps.tsx          # gap dashboard, owners/due dates
-        ├── Declaration.tsx   # Annex V DoC draft generator
+        ├── Declaration.tsx   # Annex V DoC draft generator (NL/FR/DE/EN)
+        ├── DeltaCheck.tsx    # free delta-check wizard + result
+        ├── Languages.tsx     # language matrix, instructions, QR, paper log
         ├── Activity.tsx      # log, snapshots, project file
         └── ExportPanel.tsx   # sign-off-gated pack + CSV exports
 ```
@@ -212,7 +237,8 @@ evidencepack-mvp/
 
 - OCR for scanned PDFs; layout-aware citation anchors (page + paragraph)
   beyond the current page markers.
-- Standards monitoring with OJ alerts; multilingual DoC/instructions templates.
+- Standards monitoring with OJ alerts; hosted digital-instructions pages
+  (versioned, per model) behind the QR code; translation-memory reuse.
 - ReqIF export/import for Tier-2 customer exchange; FMEA module.
 - ISO 26262 / ASPICE evidence templates for automotive suppliers.
 - Fault-injection evidence module: generate and attach simulation-based

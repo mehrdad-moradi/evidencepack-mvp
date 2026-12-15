@@ -1,5 +1,5 @@
 import type {
-  ChecklistResult, ExtractedItem, GapMeta, RiskRow, StandardEntry, View,
+  ChecklistResult, CustomGap, ExtractedItem, GapMeta, RiskRow, StandardEntry, View,
 } from '../types';
 import { coverageFor, riskBand, riskScore } from '../services/analysis';
 import { standardWarning } from './Standards';
@@ -13,6 +13,8 @@ interface Props {
   gapMeta: Record<string, GapMeta>;
   onGapMeta: (id: string, meta: GapMeta) => void;
   score: number;
+  customGaps: CustomGap[];
+  onRemoveCustomGap: (id: string) => void;
   onNavigate: (view: View) => void;
 }
 
@@ -65,6 +67,13 @@ export default function Gaps(p: Props) {
     });
   }
 
+  for (const g of p.customGaps) {
+    gaps.push({
+      id: g.id, group: g.source, title: g.title,
+      status: g.severity, detail: g.detail,
+    });
+  }
+
   const today = new Date().toISOString().slice(0, 10);
   const overdue = gaps.filter((g) => {
     const due = p.gapMeta[g.id]?.dueDate;
@@ -82,7 +91,7 @@ export default function Gaps(p: Props) {
     <div>
       <h2>Gap dashboard</h2>
       <p className="muted">
-        Every open gap in one place — Annex IV items, uncovered requirements,
+        Every open gap in one place — Annex IV items, delta-check items, uncovered requirements,
         high residual risks and standards warnings — with an owner and due date
         each. Owners/dates are saved with the project.
       </p>
@@ -114,7 +123,12 @@ export default function Gaps(p: Props) {
                       <td><strong>{g.title}</strong></td>
                       <td><span className={`badge cov-${g.status === 'missing' || g.status === 'high' || g.status === 'very high' ? 'missing' : 'partial'}`}>{g.status}</span>
                         {isOverdue && <> <span className="badge cov-missing">overdue</span></>}</td>
-                      <td>{g.detail}</td>
+                      <td>{g.detail}
+                        {p.customGaps.some((c) => c.id === g.id) && (
+                          <> <button type="button" className="btn small"
+                            onClick={() => p.onRemoveCustomGap(g.id)}>Remove</button></>
+                        )}
+                      </td>
                       <td>
                         <input defaultValue={meta.owner} placeholder="Owner"
                           onBlur={(e) => { if (e.target.value !== meta.owner) p.onGapMeta(g.id, { ...meta, owner: e.target.value }); }} />

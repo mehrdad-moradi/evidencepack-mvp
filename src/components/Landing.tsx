@@ -11,6 +11,7 @@ export const CONTACT_EMAIL = 'hello@example.com';
 interface Props {
   onTryDemo: () => void;
   onOpenApp: () => void;
+  onDeltaCheck: () => void;
 }
 
 const FEATURES: { icon: IconName; title: string; body: string }[] = [
@@ -38,6 +39,16 @@ const FEATURES: { icon: IconName; title: string; body: string }[] = [
     icon: 'standards',
     title: 'Standards register with OJ status',
     body: 'Edition, Official Journal citation status and full/partial application per standard — because only OJ-cited standards give presumption of conformity under the new Regulation.',
+  },
+  {
+    icon: 'route',
+    title: 'Free Directive → Regulation delta check',
+    body: 'Eighteen questions give your conformity route (Annex I part, Article 25 module), other-legislation screening (EMC, ATEX, PED, RED, CRA, AI Act) and a personalised list of what actually changes for you in 2027.',
+  },
+  {
+    icon: 'languages',
+    title: 'NL/FR/DE language pack',
+    body: 'Destination-market language matrix for instructions, DoC, warnings and UI — with Dutch first-class for Flanders, DoC drafts in NL/FR/DE/EN, an Annex III instructions builder, QR nameplate helper and paper-copy request log.',
   },
   {
     icon: 'lock',
@@ -104,6 +115,7 @@ const DELIVERABLES = [
   'Gap list against the full Annex IV checklist (15 points) plus EHSR applicability and cybersecurity (1.1.9/1.2.1), prioritised by audit risk',
   'ISO 12100 risk register with PLr vs achieved-PL check, standards register with OJ citation status, and an Annex V Declaration of Conformity draft',
   'Evidence pack export (Markdown, Word, print/PDF, Excel/CSV registers) with citations, hash-chained activity log and human sign-off',
+  'Language plan for your destination markets (NL/FR/DE first) with DoC drafts in Dutch, French, German and English',
   'A concrete action plan: what to write, test or retrieve before 20 January 2027',
   'Review session to walk through findings with your engineering/compliance lead',
 ];
@@ -195,7 +207,7 @@ function ProductMock() {
   );
 }
 
-export default function Landing({ onTryDemo, onOpenApp }: Props) {
+export default function Landing({ onTryDemo, onOpenApp, onDeltaCheck }: Props) {
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [message, setMessage] = useState('');
@@ -231,11 +243,19 @@ export default function Landing({ onTryDemo, onOpenApp }: Props) {
             </span>
           </p>
           <div className="hero-actions">
-            <button type="button" className="btn primary large" onClick={onTryDemo}>
-              Try the demo <Icon name="arrow" size={17} />
+            <button type="button" className="btn primary large" onClick={onDeltaCheck}>
+              Free delta check <Icon name="arrow" size={17} />
+            </button>
+            <button type="button" className="btn large" onClick={onTryDemo}>
+              Try the demo
             </button>
             <a className="btn large" href="#book">Book an evidence audit sprint</a>
           </div>
+          <p className="muted small">
+            Not sure what the new Regulation changes for your machine? The free
+            delta check takes two minutes and ends with your route and gap list —
+            no sign-up, answers stay in your browser.
+          </p>
           <div className="hero-proof">
             <span><Icon name="check" size={15} /> Runs in your browser</span>
             <span><Icon name="check" size={15} /> No sign-up, no upload</span>
@@ -410,12 +430,16 @@ export default function Landing({ onTryDemo, onOpenApp }: Props) {
       <section className="cta-band">
         <h2>Find your gaps while they are still cheap to close</h2>
         <p>
-          Load the synthetic demo, or upload your own documents — parsing stays in
-          your browser. Two minutes to your first completeness score.
+          Start with the free delta check, load the synthetic demo, or upload your
+          own documents — parsing stays in your browser. Two minutes to your
+          route, gap list and first completeness score.
         </p>
         <div className="hero-actions">
-          <button type="button" className="btn primary large" onClick={onTryDemo}>
-            Try the demo <Icon name="arrow" size={17} />
+          <button type="button" className="btn primary large" onClick={onDeltaCheck}>
+            Free delta check <Icon name="arrow" size={17} />
+          </button>
+          <button type="button" className="btn large ghost-light" onClick={onTryDemo}>
+            Try the demo
           </button>
           <button type="button" className="btn large ghost-light" onClick={onOpenApp}>
             Open the app

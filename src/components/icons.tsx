@@ -157,6 +157,19 @@ const PATHS: Record<string, React.ReactNode> = {
       <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
     </>
   ),
+  route: (
+    <>
+      <circle cx="6" cy="19" r="2.5" />
+      <circle cx="18" cy="5" r="2.5" />
+      <path d="M6 16.5v-4a3 3 0 0 1 3-3h6a3 3 0 0 0 3-3" />
+    </>
+  ),
+  languages: (
+    <>
+      <path d="M4 6h9M8.5 4v2c0 4-2.5 7.5-5.5 9.5M6 9.5c1.2 2.8 3.6 5.2 6.5 6.5" />
+      <path d="M12.5 20l4.5-9 4.5 9M14.2 16.5h5.6" />
+    </>
+  ),
   clock: (
     <>
       <circle cx="12" cy="12" r="9" />

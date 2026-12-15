@@ -67,7 +67,7 @@ The manufacturer, PackSystems BV, declares that the PM-450 complies with the Mac
   },
 ];
 
-import type { CyberEntry, DocDraft, EhsrEntry, RiskRow, SoftwareItem } from '../types';
+import type { CyberEntry, DocDraft, EhsrEntry, LanguageState, RiskRow, SoftwareItem } from '../types';
 
 /** Demo risk register seeded to match the demo hazards (HAZ-001..006). */
 export const DEMO_RISKS: RiskRow[] = [
@@ -118,4 +118,41 @@ export const DEMO_DOC_DRAFT: DocDraft = {
   signatoryFunction: '',
   place: '',
   date: new Date().toISOString().slice(0, 10),
+  language: 'nl',
+};
+
+/** Demo language matrix: BE + NL + DE markets, NL done, FR/DE in progress. */
+export const DEMO_LANGUAGES: LanguageState = {
+  markets: ['BE', 'NL', 'DE'],
+  cells: {
+    'instructions:nl': { status: 'published', owner: 'Tech writing', dueDate: '' },
+    'instructions:fr': { status: 'translated', owner: 'Translation agency', dueDate: '2027-02-01' },
+    'instructions:de': { status: 'missing', owner: '', dueDate: '2027-03-01' },
+    'doc:nl': { status: 'reviewed', owner: 'Compliance', dueDate: '' },
+    'doc:fr': { status: 'draft', owner: 'Compliance', dueDate: '2027-01-15' },
+    'doc:de': { status: 'missing', owner: '', dueDate: '' },
+    'warnings:nl': { status: 'published', owner: 'Engineering', dueDate: '' },
+    'warnings:fr': { status: 'reviewed', owner: 'Engineering', dueDate: '' },
+    'warnings:de': { status: 'translated', owner: 'Translation agency', dueDate: '' },
+    'ui:nl': { status: 'published', owner: 'Software', dueDate: '' },
+    'ui:fr': { status: 'missing', owner: 'Software', dueDate: '2026-12-01' },
+    'ui:de': { status: 'missing', owner: '', dueDate: '' },
+  },
+  instructions: {
+    'instr-manufacturer': { status: 'present', note: 'PackSystems BV (fictional demo)' },
+    'instr-designation': { status: 'present', note: 'PM-450' },
+    'instr-description': { status: 'present', note: '' },
+    'instr-intended-use': { status: 'present', note: 'From instructions excerpt' },
+    'instr-residual': { status: 'present', note: 'Hot jaw + noise warnings' },
+    'instr-maintenance': { status: 'present', note: 'Lockout procedure included' },
+    'instr-noise': { status: 'missing', note: 'Measurement postponed (REQ-005)' },
+    'instr-digital-access': { status: 'missing', note: 'QR/nameplate not yet on machine' },
+  },
+  noiseDb: '',
+  vibration: 'Not relevant — stationary machine (to confirm)',
+  digitalUrl: 'https://example.com/pm450/instructions',
+  nameplate: { manufacturer: 'PackSystems BV (fictional demo)', model: 'PM-450', serial: '', year: '2027' },
+  paperRequests: [
+    { id: 'paper-demo-1', date: '2026-12-01', requester: 'Demo customer (synthetic)', language: 'fr', fulfilled: false, fulfilledDate: '' },
+  ],
 };

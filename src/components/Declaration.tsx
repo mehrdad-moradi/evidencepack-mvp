@@ -1,4 +1,5 @@
-import type { DocDraft } from '../types';
+import type { DocDraft, DocLanguage } from '../types';
+import { DOC_LANGUAGE_LABELS } from '../types';
 import { buildDocHtml, buildDocText, downloadWordDoc, openPrintView } from '../services/exportPack';
 import { downloadText } from '../services/csv';
 
@@ -31,7 +32,27 @@ export default function Declaration({ draft, onChange }: Props) {
         DRAFT only, structured on Annex V Part A of Regulation (EU) 2023/1230.
         Sign only when the technical file is complete and conformity is established;
         translate into the language(s) required by the destination Member State.
+        Draft templates are available in Dutch, French, German and English —
+        including Nederlands for Flanders.
       </p>
+      <section className="card">
+        <label>
+          Declaration language
+          <select
+            value={draft.language ?? 'en'}
+            onChange={(e) => onChange({ ...draft, language: e.target.value as DocLanguage })}
+          >
+            {(Object.keys(DOC_LANGUAGE_LABELS) as DocLanguage[]).map((l) => (
+              <option key={l} value={l}>{DOC_LANGUAGE_LABELS[l]} ({l.toUpperCase()})</option>
+            ))}
+          </select>
+        </label>
+        <p className="muted small">
+          Headings and fixed Annex V phrases are translated; your entries
+          (manufacturer, machine description, standards…) stay as typed —
+          translate those too before issuing.
+        </p>
+      </section>
       <section className="card">
         <div className="grid-2">
           {FIELDS.map((f) => (
@@ -49,10 +70,10 @@ export default function Declaration({ draft, onChange }: Props) {
           <button className="btn primary" onClick={() => openPrintView(buildDocHtml(draft))}>
             Print / save as PDF
           </button>
-          <button className="btn" onClick={() => downloadWordDoc('eu-declaration-of-conformity-DRAFT.doc', buildDocHtml(draft))}>
+          <button className="btn" onClick={() => downloadWordDoc(`eu-declaration-of-conformity-DRAFT-${draft.language ?? 'en'}.doc`, buildDocHtml(draft))}>
             Download Word (.doc)
           </button>
-          <button className="btn" onClick={() => downloadText('eu-declaration-of-conformity-DRAFT.txt', text)}>
+          <button className="btn" onClick={() => downloadText(`eu-declaration-of-conformity-DRAFT-${draft.language ?? 'en'}.txt`, text)}>
             Download text
           </button>
         </div>

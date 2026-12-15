@@ -1,5 +1,6 @@
 import type { ProjectState } from '../types';
 import { EXAMPLE_STANDARDS } from '../data/checklist';
+import { emptyLanguageState } from './languages';
 
 /** Browser-local persistence in IndexedDB (no backend, no dependency). */
 const DB_NAME = 'evidencepack';
@@ -32,6 +33,8 @@ export function emptyProject(): ProjectState {
     checklistOverrides: {}, ehsr: {}, cyber: {}, software: [], risks: [],
     standards: EXAMPLE_STANDARDS, docDraft: emptyDocDraft(), activity: [],
     snapshots: [], gapMeta: {}, actor: 'Reviewer',
+    delta: { answers: {}, completedAt: '', importedDeltaIds: [] },
+    customGaps: [], languages: emptyLanguageState(),
   };
 }
 
@@ -41,6 +44,7 @@ export function emptyDocDraft() {
     serial: '', legislation: 'Regulation (EU) 2023/1230 (Machinery Regulation)',
     standardsApplied: '', notifiedBody: '', signatoryName: '',
     signatoryFunction: '', place: '', date: new Date().toISOString().slice(0, 10),
+    language: 'en' as const,
   };
 }
 
@@ -57,6 +61,14 @@ export function normaliseProject(raw: unknown): ProjectState {
     ehsr: r.ehsr ?? {}, cyber: r.cyber ?? {}, software: r.software ?? [],
     risks: r.risks ?? [], standards: r.standards ?? base.standards,
     activity: r.activity ?? [], snapshots: r.snapshots ?? [], gapMeta: r.gapMeta ?? {},
+    delta: { ...base.delta, ...(r.delta ?? {}), answers: r.delta?.answers ?? {},
+      importedDeltaIds: r.delta?.importedDeltaIds ?? [] },
+    customGaps: r.customGaps ?? [],
+    languages: { ...base.languages, ...(r.languages ?? {}),
+      markets: r.languages?.markets ?? [], cells: r.languages?.cells ?? {},
+      instructions: r.languages?.instructions ?? {},
+      nameplate: { ...base.languages.nameplate, ...(r.languages?.nameplate ?? {}) },
+      paperRequests: r.languages?.paperRequests ?? [] },
   };
 }
 

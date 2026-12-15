@@ -5,8 +5,10 @@ import type {
 } from './types';
 import { uid } from './types';
 import {
-  DEMO_CYBER, DEMO_DOC_DRAFT, DEMO_DOCUMENTS, DEMO_EHSR, DEMO_RISKS, DEMO_SOFTWARE,
+  DEMO_CYBER, DEMO_DOC_DRAFT, DEMO_DOCUMENTS, DEMO_EHSR, DEMO_LANGUAGES,
+  DEMO_RISKS, DEMO_SOFTWARE,
 } from './data/demo';
+import { DEMO_DELTA_ANSWERS } from './services/delta';
 import { EXAMPLE_STANDARDS } from './data/checklist';
 import { extractLocally } from './services/extract';
 import { extractWithGemini, isGeminiConfigured } from './services/gemini';
@@ -28,12 +30,15 @@ import Declaration from './components/Declaration';
 import Activity from './components/Activity';
 import ExportPanel from './components/ExportPanel';
 import Landing from './components/Landing';
+import DeltaCheck from './components/DeltaCheck';
+import Languages from './components/Languages';
 import Icon, { BrandMark, ScoreRing } from './components/icons';
 import type { IconName } from './components/icons';
 
 const APP_VIEWS: View[] = [
   'dashboard', 'documents', 'extraction', 'traceability', 'checklist',
   'risk', 'standards', 'gaps', 'declaration', 'activity', 'export',
+  'delta', 'languages',
 ];
 
 function viewFromHash(): View {
@@ -49,6 +54,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     label: 'Overview',
     items: [
       { view: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
+      { view: 'delta', label: 'Free delta check', icon: 'route' },
       { view: 'gaps', label: 'Gap dashboard', icon: 'gaps' },
     ],
   },
@@ -67,6 +73,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { view: 'risk', label: 'Risk register', icon: 'risk' },
       { view: 'standards', label: 'Standards', icon: 'standards' },
       { view: 'declaration', label: 'DoC draft', icon: 'declaration' },
+      { view: 'languages', label: 'Languages & instructions', icon: 'languages' },
     ],
   },
   {
@@ -84,6 +91,7 @@ const VIEW_LABELS: Record<View, string> = {
   standards: 'Standards register', gaps: 'Gap dashboard',
   declaration: 'Declaration of Conformity draft',
   activity: 'Activity & snapshots', export: 'Export evidence pack',
+  delta: 'Free delta check', languages: 'Languages & instructions',
 };
 
 export default function App() {
@@ -197,6 +205,9 @@ export default function App() {
       cyber: DEMO_CYBER,
       software: DEMO_SOFTWARE,
       docDraft: DEMO_DOC_DRAFT,
+      delta: { answers: DEMO_DELTA_ANSWERS, completedAt: '', importedDeltaIds: [] },
+      customGaps: [],
+      languages: DEMO_LANGUAGES,
       activity: p.activity,
       snapshots: p.snapshots,
     }));
@@ -332,12 +343,13 @@ export default function App() {
           <nav aria-label="Landing">
             <a className="nav-btn" href="#use-cases" style={{ textDecoration: 'none' }}>Use cases</a>
             <a className="nav-btn" href="#pricing" style={{ textDecoration: 'none' }}>Pricing</a>
+            <button type="button" className="nav-btn" onClick={() => setView('delta')}>Free delta check</button>
             <button type="button" className="nav-btn" onClick={() => setView('dashboard')}>Open the app</button>
             <button type="button" className="nav-btn cta" onClick={loadDemo}>Try the demo</button>
           </nav>
         </header>
         <main className="container wide">
-          <Landing onTryDemo={loadDemo} onOpenApp={() => setView('dashboard')} />
+          <Landing onTryDemo={loadDemo} onOpenApp={() => setView('dashboard')} onDeltaCheck={() => setView('delta')} />
         </main>
         <footer className="footer">
           EvidencePack MVP — working aid for technical-file preparation. Not legal advice.
@@ -566,6 +578,18 @@ export default function App() {
             standards={project.standards}
             gapMeta={project.gapMeta}
             onGapMeta={(id, meta) => patch({ gapMeta: { ...project.gapMeta, [id]: meta } })}
+            customGaps={project.customGaps}
+            onRemoveCustomGap={(id) => {
+              patch({
+                customGaps: project.customGaps.filter((g) => g.id !== id),
+                delta: {
+                  ...project.delta,
+                  importedDeltaIds: project.delta.importedDeltaIds
+                    .filter((d) => `gap-delta-${d}` !== id),
+                },
+              });
+              log('gap-removed', id);
+            }}
             score={score}
             onNavigate={setView}
           />
@@ -595,6 +619,33 @@ export default function App() {
             onImportProject={importProjectFile}
             onNewProject={newProject}
             savedNote={savedNote}
+          />
+        )}
+        {view === 'delta' && (
+          <DeltaCheck
+            delta={project.delta}
+            onChange={(delta, logDetail) => {
+              patch({ delta });
+              if (logDetail) log('delta-check', logDetail);
+            }}
+            onImportGaps={(gaps) => {
+              const existing = new Set(project.customGaps.map((g) => g.id));
+              patch({ customGaps: [...project.customGaps, ...gaps.filter((g) => !existing.has(g.id))] });
+              setNotice(`${gaps.length} delta item(s) added to the gap dashboard.`);
+            }}
+            onNavigate={setView}
+          />
+        )}
+        {view === 'languages' && (
+          <Languages
+            state={project.languages}
+            risks={project.risks}
+            machineLabel={project.docDraft.model}
+            onChange={(languages, logDetail) => {
+              patch({ languages });
+              if (logDetail) log('languages', logDetail);
+            }}
+            onNavigate={setView}
           />
         )}
         {view === 'export' && (
