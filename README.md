@@ -40,9 +40,9 @@ before that deadline without migrating to a heavyweight ALM suite.
 - **Landing page** — entry view presenting the evidence audit-sprint offer:
   hero with an HTML/CSS product preview, feature grid, use-case cards,
   how-it-works, sprint deliverables, pricing cards, FAQ accordions and
-  booking form. The form builds a `mailto:` link; replace the placeholder
-  `hello@example.com` in `src/components/Landing.tsx` (`CONTACT_EMAIL`)
-  with the real contact address before publishing. Hash routing: `#/`
+  booking form. The form builds a `mailto:` link to the contact address in
+  `src/components/Landing.tsx` (`CONTACT_EMAIL`), alongside the founder's
+  LinkedIn profile and an about-the-founder section. Hash routing: `#/`
   landing, `#/app/<view>` for app views.
 - **App shell** — dark grouped sidebar (Overview / Evidence / Compliance /
   Project) with live count badges and a completeness ring, collapsible on

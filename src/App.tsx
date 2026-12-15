@@ -353,6 +353,7 @@ export default function App() {
           <nav aria-label="Landing">
             <a className="nav-btn" href="#use-cases" style={{ textDecoration: 'none' }}>Use cases</a>
             <a className="nav-btn" href="#pricing" style={{ textDecoration: 'none' }}>Pricing</a>
+            <a className="nav-btn" href="#about" style={{ textDecoration: 'none' }}>About</a>
             <button type="button" className="nav-btn" onClick={() => setView('delta')}>Free delta check</button>
             <button type="button" className="nav-btn" onClick={() => setView('dashboard')}>Open the app</button>
             <button type="button" className="nav-btn cta" onClick={loadDemo}>Try the demo</button>

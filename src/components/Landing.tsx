@@ -2,11 +2,17 @@ import { useState } from 'react';
 import Icon, { BrandMark } from './icons';
 import type { IconName } from './icons';
 
-/**
- * TODO(owner): replace this placeholder with the real contact address
- * before publishing the landing page.
- */
-export const CONTACT_EMAIL = 'hello@example.com';
+export const CONTACT_EMAIL = 'm.moradi.1367@gmail.com';
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/mehrdad-moradi/';
+
+/** Small inline LinkedIn mark (filled, currentColor). */
+function LinkedInIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+      <path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.24 8.16h4.52V23H.24zM8.34 8.16h4.33v2.03h.06c.6-1.14 2.08-2.34 4.28-2.34 4.58 0 5.42 3.01 5.42 6.92V23h-4.52v-7.23c0-1.72-.03-3.94-2.4-3.94-2.4 0-2.77 1.87-2.77 3.81V23H8.34z" />
+    </svg>
+  );
+}
 
 interface Props {
   onTryDemo: () => void;
@@ -349,6 +355,47 @@ export default function Landing({ onTryDemo, onOpenApp, onDeltaCheck }: Props) {
         </div>
       </section>
 
+
+      <section className="landing-section" id="about">
+        <p className="section-eyebrow">About the founder</p>
+        <h2>Who's behind EvidencePack</h2>
+        <div className="card about-card">
+          <div className="about-head">
+            <div className="about-monogram" aria-hidden="true">MM</div>
+            <div>
+              <h3>Mehrdad Moradi</h3>
+              <p className="about-role">Freelance software &amp; AI engineer · Antwerp, Belgium</p>
+            </div>
+          </div>
+          <p>
+            Mehrdad builds software and AI for complex engineering systems — the
+            kind where evidence has to hold up: requirements, models, tests and
+            validation records that an assessor can trace. He holds a PhD in
+            Applied Engineering from the University of Antwerp (AI/ML, simulation,
+            MBSE and verification &amp; validation) and works as a researcher at
+            imec. EvidencePack applies that background to a concrete problem:
+            turning scattered machinery documentation into a technical file that
+            survives audit scrutiny under the new Machinery Regulation.
+          </p>
+          <ul className="about-chips">
+            <li>PhD Applied Engineering — University of Antwerp</li>
+            <li>Researcher at imec</li>
+            <li>15+ years R&amp;D: manufacturing, automotive, energy, semiconductors</li>
+            <li>Model-based fault injection · digital twins · co-simulation</li>
+            <li>Automated testing &amp; validation · LLM/agentic workflows</li>
+            <li>10 publications, incl. the SoftBox 5G core paper</li>
+          </ul>
+          <div className="hero-actions about-actions">
+            <a className="btn primary" href={`mailto:${CONTACT_EMAIL}`}>
+              Email Mehrdad
+            </a>
+            <a className="btn" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+              <LinkedInIcon /> Connect on LinkedIn
+            </a>
+          </div>
+        </div>
+      </section>
+
       <section className="landing-section" id="pricing">
         <p className="section-eyebrow">Pricing</p>
         <h2>Fixed price first. Subscription when it earns its keep.</h2>
@@ -394,8 +441,10 @@ export default function Landing({ onTryDemo, onOpenApp, onDeltaCheck }: Props) {
         <p className="section-lede">
           Tell us about your product line and we reply with scope, fixed price and
           earliest start. Prefer email? Write to{' '}
-          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>{' '}
-          <span className="muted">(placeholder address — to be replaced before publishing)</span>.
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, or connect on{' '}
+          <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+            <LinkedInIcon size={14} /> LinkedIn
+          </a>.
         </p>
         <div className="card">
           <div className="grid-2">
@@ -459,7 +508,9 @@ export default function Landing({ onTryDemo, onOpenApp, onDeltaCheck }: Props) {
         </div>
         <div>
           Contact: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><br />
-          <span className="small">Placeholder — replace before publishing.</span>
+          <a className="footer-linkedin" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+            <LinkedInIcon size={14} /> Mehrdad Moradi on LinkedIn
+          </a>
         </div>
       </footer>
     </div>
