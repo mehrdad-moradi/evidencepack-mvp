@@ -176,6 +176,11 @@ const PATHS: Record<string, React.ReactNode> = {
       <path d="M12 7v5l3 2" />
     </>
   ),
+  cloud: (
+    <>
+      <path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.7 8.3 4.8 4.8 0 0 0 6.5 19z" />
+    </>
+  ),
 };
 
 export type IconName = keyof typeof PATHS;

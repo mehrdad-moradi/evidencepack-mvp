@@ -144,6 +144,42 @@ npm run build
 npm run preview
 ```
 
+## Backend (optional cloud mode)
+
+A full backend now lives in [`backend/`](backend/README.md) — Node 22 +
+TypeScript + Fastify + PostgreSQL. The browser app stays fully local by
+default; set `VITE_API_URL` to enable the **Cloud workspace** view
+(login/register, project push/pull sync, supplier evidence requests, share
+links, alerts). Backend capabilities:
+
+- **Multi-user workspace** — organisations, product lines, roles
+  (owner/admin/editor/reviewer/viewer; reviewers/viewers/suppliers are free —
+  pricing is per product line), comments, approval lock with state hash,
+  hash-chained server activity log, snapshots.
+- **Supplier evidence portal** — no-login magic-link upload for component
+  DoI/DoC/test reports, expiry tracking and reminder jobs.
+- **Standards watchtower** — watchlist per product line, OJ-status change
+  events, 90/30/7-day and status-change alerts.
+- **Hosted digital instructions** — versioned, multilingual public pages
+  (`/public/instructions/:slug/:version`) with paper-copy request logging.
+- **Auditor sharing room** — revocable read-only share links with access log.
+- **GDPR** — org data export, org/user deletion; EU-hosting deployment guide
+  in [`backend/README.md`](backend/README.md) (recommendation: Hetzner EU VPS
+  + Docker Compose to start).
+
+Quick start (local):
+
+```bash
+cd backend && cp .env.example .env   # set JWT_SECRET etc.
+docker compose up --build           # API + PostgreSQL
+# frontend, from repo root:
+VITE_API_URL=http://localhost:4000 npm run dev
+```
+
+Nothing is deployed yet — hosting account, domain, SMTP and object-storage
+credentials are owner decisions; see the deployment checklist in
+`backend/README.md`.
+
 ## Enable Gemini extraction (Google AI Studio)
 
 1. Go to [Google AI Studio](https://aistudio.google.com/apikey) and create an
@@ -191,7 +227,8 @@ evidencepack-mvp/
 ├── package.json
 ├── vite.config.ts
 ├── tsconfig.json
-├── .env.example          # Gemini key template (copy to .env)
+├── .env.example          # Gemini key + optional VITE_API_URL template
+├── backend/              # Fastify + PostgreSQL API (see backend/README.md)
 ├── docs/
 │   └── use-cases.md      # six worked scenarios (OEM, Tier-2, Part B, retrofit, cyber, sprint)
 ├── examples/
@@ -216,6 +253,7 @@ evidencepack-mvp/
     │   ├── delta.ts      # applicability/route wizard + delta-check rules
     │   ├── languages.ts  # market→language derivation, instructions builder
     │   ├── csv.ts        # CSV import/export (Excel-compatible)
+│   ├── api.ts        # optional cloud API client (VITE_API_URL)
     │   └── exportPack.ts # pack Markdown/HTML/Word/print + DoC draft text
     └── components/
         ├── icons.tsx     # inline SVG icon set + score ring (no icon dependency)
@@ -230,21 +268,23 @@ evidencepack-mvp/
         ├── DeltaCheck.tsx    # free delta-check wizard + result
         ├── Languages.tsx     # language matrix, instructions, QR, paper log
         ├── Activity.tsx      # log, snapshots, project file
-        └── ExportPanel.tsx   # sign-off-gated pack + CSV exports
+        ├── ExportPanel.tsx   # sign-off-gated pack + CSV exports
+        └── Cloud.tsx     # cloud workspace (only when VITE_API_URL set)
 ```
 
 ## Roadmap
 
 - OCR for scanned PDFs; layout-aware citation anchors (page + paragraph)
   beyond the current page markers.
-- Standards monitoring with OJ alerts; hosted digital-instructions pages
-  (versioned, per model) behind the QR code; translation-memory reuse.
+- Backend is built (supplier portal, watchtower, hosted instructions,
+  sharing room) but not yet deployed; next: EUR-Lex OJ feed automation,
+  file download + AV scanning, invite emails, translation-memory reuse.
 - ReqIF export/import for Tier-2 customer exchange; FMEA module.
 - ISO 26262 / ASPICE evidence templates for automotive suppliers.
 - Fault-injection evidence module: generate and attach simulation-based
   verification evidence to requirements.
-- Cloud accounts, multi-user review workflow, roles and auditor share links.
-- Backend proxy for Gemini + EU data-residency deployment options.
+- Deploy backend in the EU (see backend/README.md), then backend proxy
+  for Gemini so the API key never reaches the browser.
 
 ## Disclaimer
 

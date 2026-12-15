@@ -286,7 +286,8 @@ export type View =
   | 'activity'
   | 'export'
   | 'delta'
-  | 'languages';
+  | 'languages'
+  | 'cloud';
 
 let counter = 0;
 export function uid(prefix: string): string {

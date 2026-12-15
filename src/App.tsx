@@ -32,13 +32,19 @@ import ExportPanel from './components/ExportPanel';
 import Landing from './components/Landing';
 import DeltaCheck from './components/DeltaCheck';
 import Languages from './components/Languages';
+import Cloud from './components/Cloud';
+import { isCloudConfigured } from './services/api';
 import Icon, { BrandMark, ScoreRing } from './components/icons';
 import type { IconName } from './components/icons';
+
+/** Cloud mode exists only when VITE_API_URL was set at build time. */
+const CLOUD_CONFIGURED = isCloudConfigured();
 
 const APP_VIEWS: View[] = [
   'dashboard', 'documents', 'extraction', 'traceability', 'checklist',
   'risk', 'standards', 'gaps', 'declaration', 'activity', 'export',
   'delta', 'languages',
+  ...(CLOUD_CONFIGURED ? ['cloud' as View] : []),
 ];
 
 function viewFromHash(): View {
@@ -81,6 +87,9 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       { view: 'export', label: 'Export pack', icon: 'export' },
       { view: 'activity', label: 'Activity & snapshots', icon: 'activity' },
+      ...(CLOUD_CONFIGURED
+        ? [{ view: 'cloud' as View, label: 'Cloud workspace', icon: 'cloud' as IconName }]
+        : []),
     ],
   },
 ];
@@ -92,6 +101,7 @@ const VIEW_LABELS: Record<View, string> = {
   declaration: 'Declaration of Conformity draft',
   activity: 'Activity & snapshots', export: 'Export evidence pack',
   delta: 'Free delta check', languages: 'Languages & instructions',
+  cloud: 'Cloud workspace',
 };
 
 export default function App() {
@@ -664,6 +674,14 @@ export default function App() {
             activity={project.activity}
             docDraft={project.docDraft}
             onExported={(what, signOffName) => log('export-signoff', `${what} signed off by ${signOffName}`)}
+          />
+        )}
+        {view === 'cloud' && CLOUD_CONFIGURED && (
+          <Cloud
+            project={project}
+            onReplaceProject={(next) => setProject(normaliseProject(next))}
+            onNotice={setNotice}
+            onLog={log}
           />
         )}
             </div>

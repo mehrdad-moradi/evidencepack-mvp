@@ -319,7 +319,8 @@ a.btn { text-decoration: none; }
 
 /* ---------- Forms ---------- */
 label { display: block; margin-bottom: 0.85rem; font-size: 0.92rem; font-weight: 600; color: var(--ink-2); }
-input[type='text'], input:not([type]), input[type='date'], select, textarea {
+input[type='text'], input:not([type]), input[type='date'], input[type='email'],
+input[type='password'], input[type='number'], select, textarea {
   display: block; width: 100%; margin-top: 0.32rem;
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
@@ -757,3 +758,26 @@ blockquote footer { color: var(--muted); font-size: 0.82rem; margin-top: 0.3rem;
 td.overdue, tr.overdue td { background: var(--bad-bg); }
 td select, td input { margin-bottom: 0.35rem; }
 @media (prefers-reduced-motion: reduce) { .option-chip { transition: none; } }
+
+/* ---------- Cloud workspace (optional, VITE_API_URL) ---------- */
+.notice.bad { background: var(--bad-bg); border-color: var(--bad-line); color: #7a1a12; }
+.badge.st-good { background: var(--good-bg); color: var(--good); }
+.badge.st-bad { background: var(--bad-bg); color: var(--bad); }
+.badge.st-warn { background: var(--amber-bg); color: var(--amber); }
+.badge.st-info { background: var(--info-bg); color: var(--info); }
+.cloud-auth { max-width: 480px; }
+.cloud-inline-form { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: flex-end; margin-top: 0.9rem; }
+.cloud-inline-form label { flex: 1 1 180px; margin-bottom: 0; }
+.cloud-inline-form .btn { margin-bottom: 0.05rem; }
+.cloud-meta { margin: 0.6rem 0 0.2rem; padding-left: 1.15rem; color: var(--ink-2); }
+.cloud-meta li { margin: 0.2rem 0; }
+.cloud-row-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.cloud-url { word-break: break-all; }
+tr.cloud-selected td { background: var(--accent-tint); }
+.cloud-alerts { list-style: none; margin: 0; padding: 0; }
+.cloud-alerts li {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 1rem; padding: 0.65rem 0; border-bottom: 1px solid var(--line);
+}
+.cloud-alerts li:last-child { border-bottom: none; }
+.cloud-alerts li.unread { font-weight: 550; }
