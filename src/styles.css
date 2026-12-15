@@ -238,3 +238,25 @@ a.btn { text-decoration: none; display: inline-block; }
   .landing-hero { padding-top: 1.4rem; }
   .landing-hero h1 { font-size: 2rem; }
 }
+
+/* Feature-sprint views */
+.actions-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0.8rem 0 1.1rem; }
+.table-wrap { overflow-x: auto; }
+.table input, .table textarea { width: 100%; min-width: 90px; padding: 0.35rem 0.45rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.inline-label { display: flex; gap: 0.6rem; align-items: center; margin-top: 0.7rem; }
+.inline-label select { width: auto; margin-top: 0; }
+.inline-fields { display: flex; gap: 1rem; flex-wrap: wrap; }
+.inline-fields label { display: flex; gap: 0.4rem; align-items: center; }
+.inline-fields select { width: auto; margin-top: 0; }
+.badge.risk-low { background: var(--good-bg); color: var(--good); }
+.badge.risk-medium { background: var(--partial-bg); color: var(--warn); }
+.badge.risk-high, .badge.risk-very-high { background: var(--bad-bg); color: var(--bad); }
+tr.overdue td { background: var(--bad-bg); }
+.preview.light { background: #f7faf9; color: var(--ink); border: 1px solid var(--line); }
+.file-btn { display: inline-block; margin-bottom: 0; font-weight: 400; }
+.snapshot { border-top: 1px solid var(--line); padding: 0.6rem 0; }
+input[type='date'] { padding: 0.4rem 0.5rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+@media print {
+  .topbar, .footer, .actions-row { display: none; }
+  .container { max-width: none; }
+}

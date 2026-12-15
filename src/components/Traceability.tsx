@@ -1,13 +1,30 @@
 import type { ExtractedItem } from '../types';
 import { coverageFor } from '../services/analysis';
+import { downloadCsv } from '../services/csv';
 
 interface Props {
   items: ExtractedItem[];
   links: Record<string, string[]>;
+  suspectLinks: string[];
   onToggleLink: (requirementId: string, evidenceId: string) => void;
+  onConfirmSuspect: (requirementId: string, evidenceId: string) => void;
 }
 
-export default function Traceability({ items, links, onToggleLink }: Props) {
+export function traceabilityCsvRows(items: ExtractedItem[], links: Record<string, string[]>, suspectLinks: string[] = []) {
+  const requirements = items.filter((i) => i.kind === 'requirement' && i.status !== 'rejected');
+  const evidence = items.filter((i) => i.kind === 'evidence' && i.status !== 'rejected');
+  return [
+    ['Requirement ref', 'Requirement title', 'Coverage', 'Linked evidence refs', 'Suspect links'],
+    ...requirements.map((r) => {
+      const linked = evidence.filter((e) => (links[r.id] ?? []).includes(e.id));
+      const suspect = linked.filter((e) => suspectLinks.includes(`${r.id}:${e.id}`));
+      return [r.refId, r.title, coverageFor(r, links, items),
+        linked.map((e) => e.refId).join('; '), suspect.map((e) => e.refId).join('; ')];
+    }),
+  ];
+}
+
+export default function Traceability({ items, links, suspectLinks, onToggleLink, onConfirmSuspect }: Props) {
   const requirements = items.filter((i) => i.kind === 'requirement' && i.status !== 'rejected');
   const evidence = items.filter((i) => i.kind === 'evidence' && i.status !== 'rejected');
 
@@ -42,7 +59,19 @@ export default function Traceability({ items, links, onToggleLink }: Props) {
                 <tr key={req.id}>
                   <td><strong>{req.refId}</strong><br /><span className="muted">{req.title}</span></td>
                   <td><span className={`badge cov-${status}`}>{status}</span></td>
-                  <td>{linked.length ? linked.map((e) => e.refId).join(', ') : '—'}</td>
+                  <td>
+                    {linked.length ? linked.map((e) => (
+                      <span key={e.id}>
+                        {e.refId}
+                        {suspectLinks.includes(`${req.id}:${e.id}`) && (
+                          <>
+                            {' '}<span className="badge cov-partial">suspect</span>{' '}
+                            <button className="btn small" onClick={() => onConfirmSuspect(req.id, e.id)}>Re-confirm</button>
+                          </>
+                        )}{' '}
+                      </span>
+                    )) : '—'}
+                  </td>
                   <td>
                     <details>
                       <summary>Edit</summary>

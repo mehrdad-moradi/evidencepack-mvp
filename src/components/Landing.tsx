@@ -22,7 +22,7 @@ const STEPS = [
   },
   {
     title: '3. Traceability and gaps',
-    body: 'Requirements are linked to their evidence, and your technical file is checked against a Machinery Regulation checklist. Missing items come with a concrete next action.',
+    body: 'Requirements are linked to their evidence; your file is checked against the full Annex IV checklist (all 15 points), with an ISO 12100 risk register, standards register with OJ status, and cybersecurity section. Missing items come with a concrete next action, owner and due date.',
   },
   {
     title: '4. Signed evidence pack',
@@ -33,8 +33,9 @@ const STEPS = [
 const DELIVERABLES = [
   'Completeness score for your technical file, per product line',
   'Traceability matrix: requirement to design/test evidence, with uncovered requirements flagged',
-  'Gap list against the Machinery Regulation (EU) 2023/1230 technical-file checklist, prioritised by audit risk',
-  'Evidence pack export (Markdown, PDF-ready) with citations back to your source documents',
+  'Gap list against the full Annex IV checklist (15 points) plus EHSR applicability and cybersecurity (1.1.9/1.2.1), prioritised by audit risk',
+  'ISO 12100 risk register with PLr vs achieved-PL check, standards register with OJ citation status, and an Annex V Declaration of Conformity draft',
+  'Evidence pack export (Markdown, Word, print/PDF, Excel/CSV registers) with citations, hash-chained activity log and human sign-off',
   'A concrete action plan: what to write, test or retrieve before 20 January 2027',
   'Review session to walk through findings with your engineering/compliance lead',
 ];

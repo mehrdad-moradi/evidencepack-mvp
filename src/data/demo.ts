@@ -66,3 +66,56 @@ Noise: declared emission value to be inserted after measurement.
 The manufacturer, PackSystems BV, declares that the PM-450 complies with the Machinery Regulation (EU) 2023/1230. Full declaration to be issued with the technical file.`,
   },
 ];
+
+import type { CyberEntry, DocDraft, EhsrEntry, RiskRow, SoftwareItem } from '../types';
+
+/** Demo risk register seeded to match the demo hazards (HAZ-001..006). */
+export const DEMO_RISKS: RiskRow[] = [
+  { id: 'risk-1', hazardRef: 'HAZ-001', hazard: 'Crushing at sealing jaw', lifePhase: 'Operation / setup', zone: 'Sealing station', situation: 'Hand in jaw area during closing cycle', severityBefore: 4, probabilityBefore: 3, measureDesign: 'Reduced closing force in setup mode', measureSafeguarding: 'Fixed guarding (auto), two-hand control (setup)', measureInformation: 'Warning label + residual risk in instructions', severityAfter: 4, probabilityAfter: 1, residualToInstructions: true, safetyFunction: 'Two-hand control / guard monitoring', requiredPL: 'd', achievedPL: 'd', sistemaReport: 'SISTEMA PM450 PL report v1 (TEST-006)' },
+  { id: 'risk-2', hazardRef: 'HAZ-002', hazard: 'Burns from heated sealing jaw', lifePhase: 'Operation', zone: 'Sealing station', situation: 'Contact with hot surface (180 °C process)', severityBefore: 3, probabilityBefore: 3, measureDesign: 'Thermal insulation, outer surface < 60 °C', measureSafeguarding: 'Guarding of hot parts', measureInformation: 'Hot-surface warning labels', severityAfter: 2, probabilityAfter: 1, residualToInstructions: true, safetyFunction: '', requiredPL: '', achievedPL: '', sistemaReport: '' },
+  { id: 'risk-3', hazardRef: 'HAZ-003', hazard: 'Entanglement at film feed rollers', lifePhase: 'Operation / threading', zone: 'Film feed', situation: 'Hand/clothing drawn into rollers', severityBefore: 4, probabilityBefore: 2, measureDesign: 'Nip points minimised', measureSafeguarding: 'Interlocked guards stop rollers (REQ-004)', measureInformation: 'Threading procedure in instructions', severityAfter: 4, probabilityAfter: 1, residualToInstructions: false, safetyFunction: 'Guard interlock', requiredPL: 'd', achievedPL: 'd', sistemaReport: 'SISTEMA PM450 PL report v1 (TEST-006)' },
+  { id: 'risk-4', hazardRef: 'HAZ-004', hazard: 'Unexpected start-up after power restoration', lifePhase: 'Operation', zone: 'Whole machine', situation: 'Restart without deliberate reset', severityBefore: 4, probabilityBefore: 2, measureDesign: 'Restart interlock by design (REQ-003)', measureSafeguarding: 'Deliberate reset required', measureInformation: 'Start-up procedure in instructions', severityAfter: 4, probabilityAfter: 1, residualToInstructions: false, safetyFunction: 'Restart interlock', requiredPL: 'c', achievedPL: '', sistemaReport: '' },
+  { id: 'risk-5', hazardRef: 'HAZ-005', hazard: 'Hearing damage from pneumatic exhaust noise', lifePhase: 'Operation', zone: 'Operator position', situation: 'Continuous exposure above declared level', severityBefore: 2, probabilityBefore: 3, measureDesign: 'Silencers fitted', measureSafeguarding: '', measureInformation: 'Declared emission value pending measurement (REQ-005)', severityAfter: 2, probabilityAfter: 2, residualToInstructions: true, safetyFunction: '', requiredPL: '', achievedPL: '', sistemaReport: '' },
+  { id: 'risk-6', hazardRef: 'HAZ-006', hazard: 'Electrical hazard during maintenance', lifePhase: 'Maintenance', zone: 'Control cabinet', situation: 'Work on live parts', severityBefore: 4, probabilityBefore: 2, measureDesign: 'Lockable main switch (REQ-007)', measureSafeguarding: 'Padlock isolation, verified by measurement', measureInformation: 'Lockout procedure in instructions', severityAfter: 4, probabilityAfter: 1, residualToInstructions: false, safetyFunction: '', requiredPL: '', achievedPL: '', sistemaReport: '' },
+];
+
+export const DEMO_EHSR: Record<string, EhsrEntry> = {
+  'ehsr-1-1': { applicable: true, justification: 'General design/ergonomics apply.' },
+  'ehsr-1-1-9': { applicable: true, justification: 'Networked HMI + software updates (REQ-008).' },
+  'ehsr-1-2': { applicable: true, justification: 'Safety-related control functions PL d.' },
+  'ehsr-1-3': { applicable: true, justification: 'Crushing/entanglement hazards HAZ-001/003.' },
+  'ehsr-1-4': { applicable: true, justification: 'Interlocked and fixed guards fitted.' },
+  'ehsr-1-5': { applicable: true, justification: 'Electrical, thermal, noise hazards.' },
+  'ehsr-1-6': { applicable: true, justification: 'Maintenance isolation required.' },
+  'ehsr-1-7': { applicable: true, justification: 'Instructions and warnings required.' },
+  'ehsr-2': { applicable: true, justification: 'Food-packaging contact parts; hygiene requirements to confirm.' },
+  'ehsr-3': { applicable: false, justification: 'Stationary machine, no mobility.' },
+  'ehsr-4': { applicable: false, justification: 'No lifting operations.' },
+  'ehsr-5': { applicable: false, justification: 'Not for underground use.' },
+  'ehsr-6': { applicable: false, justification: 'Persons are not lifted.' },
+};
+
+export const DEMO_CYBER: Record<string, CyberEntry> = {
+  'cyber-updates': { status: 'partial', note: 'Authenticated updates specified (REQ-008), not yet tested.' },
+  'cyber-identify': { status: 'partial', note: 'Safety PLC firmware inventoried; HMI app version to add.' },
+};
+
+export const DEMO_SOFTWARE: SoftwareItem[] = [
+  { id: 'sw-1', name: 'Safety PLC application (e-stop + guard interlock)', version: '2.3.1', safetyRelated: true, sourceAvailability: 'Source in company repo; can be produced on reasoned request.' },
+  { id: 'sw-2', name: 'HMI application', version: '4.0.0', safetyRelated: false, sourceAvailability: 'Source in company repo.' },
+];
+
+export const DEMO_DOC_DRAFT: DocDraft = {
+  manufacturer: 'PackSystems BV (fictional demo)',
+  authorisedRep: '',
+  machineDescription: 'PackMaster automatic pouch sealing machine',
+  model: 'PM-450',
+  serial: '',
+  legislation: 'Regulation (EU) 2023/1230 (Machinery Regulation)',
+  standardsApplied: 'EN ISO 12100:2010, EN ISO 13849-1:2023, EN 60204-1:2018 (verify OJ citation)',
+  notifiedBody: '',
+  signatoryName: '',
+  signatoryFunction: '',
+  place: '',
+  date: new Date().toISOString().slice(0, 10),
+};

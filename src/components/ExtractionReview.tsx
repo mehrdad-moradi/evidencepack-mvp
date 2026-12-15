@@ -5,6 +5,7 @@ interface Props {
   items: ExtractedItem[];
   onReview: (id: string, status: ReviewStatus) => void;
   onEditTitle: (id: string, title: string) => void;
+  onEditDetail: (id: string, detail: string) => void;
 }
 
 const KIND_LABELS: Record<ItemKind, string> = {
@@ -13,7 +14,7 @@ const KIND_LABELS: Record<ItemKind, string> = {
   evidence: 'Evidence',
 };
 
-export default function ExtractionReview({ items, onReview, onEditTitle }: Props) {
+export default function ExtractionReview({ items, onReview, onEditTitle, onEditDetail }: Props) {
   const [filter, setFilter] = useState<ItemKind | 'all'>('all');
   const shown = items.filter((i) => filter === 'all' || i.kind === filter);
 
@@ -61,9 +62,17 @@ export default function ExtractionReview({ items, onReview, onEditTitle }: Props
           </div>
           <input
             className="title-input"
-            value={item.title}
-            onChange={(e) => onEditTitle(item.id, e.target.value)}
+            defaultValue={item.title}
+            key={`t-${item.id}-${item.title}`}
+            onBlur={(e) => { if (e.target.value !== item.title) onEditTitle(item.id, e.target.value); }}
             aria-label={`Title for ${item.refId}`}
+          />
+          <textarea
+            rows={2}
+            defaultValue={item.detail}
+            key={`d-${item.id}-${item.detail}`}
+            onBlur={(e) => { if (e.target.value !== item.detail) onEditDetail(item.id, e.target.value); }}
+            aria-label={`Detail for ${item.refId}`}
           />
           <blockquote>
             “{item.citation}”

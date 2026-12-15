@@ -60,8 +60,8 @@ export default function Dashboard({
           <li><strong>Intake</strong> — upload or paste requirements, test reports, manuals and risk assessments.</li>
           <li><strong>Extraction</strong> — AI extracts requirements, hazards and evidence, each grounded in a quoted citation.</li>
           <li><strong>Review</strong> — you approve or reject every extracted item. Nothing is exported unreviewed.</li>
-          <li><strong>Traceability &amp; gaps</strong> — requirements are linked to evidence; missing technical-file items are flagged with next actions.</li>
-          <li><strong>Export</strong> — sign off and download a Markdown evidence pack for your technical file.</li>
+          <li><strong>Traceability &amp; gaps</strong> — requirements are linked to evidence (suspect links flagged on edit); the full Annex IV checklist, ISO 12100 risk register, standards register and gap dashboard show what is missing, with owners and due dates.</li>
+          <li><strong>Export</strong> — sign off and download the evidence pack (Markdown, Word, print/PDF) plus Excel/CSV registers and an Annex V DoC draft. Work auto-saves in your browser; export the project file to archive it.</li>
         </ol>
         <p className="muted">
           The Machinery Regulation (EU) 2023/1230 applies from 20 January 2027. EvidencePack is a

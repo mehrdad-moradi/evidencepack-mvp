@@ -37,14 +37,42 @@ before that deadline without migrating to a heavyweight ALM suite.
   Every item is human-reviewed: approve, edit or reject.
 - **Traceability matrix** — requirement → linked evidence, auto-suggested by
   ID citation / keyword matching, manually editable; status covered / partial /
-  missing.
-- **Checklist & gap analysis** — simplified Annex IV technical-file checklist
-  (risk assessment, EHSRs, drawings, calculations, test reports, instructions,
-  EU declaration of conformity, software/cyber evidence) with explanation and
-  suggested next action per gap.
-- **Evidence pack export** — Markdown download with summary, traceability
-  matrix, checklist status, gaps and a sign-off block. Export is disabled
-  until a named reviewer confirms the review.
+  missing. Editing a linked requirement/evidence marks its links **suspect**
+  until re-confirmed. CSV (Excel) export.
+- **Complete the law** — full **Annex IV Part A checklist, all 15 points
+  (a)–(o)**, with evidence hints, status derived from documents/registers and
+  reviewer override (incl. not-applicable); **Annex IV Part B toggle** adds the
+  13 partly-completed-machinery points. **Annex III EHSR applicability** list
+  (applicable/not + justification), **cybersecurity section** (Annex III
+  1.1.9/1.2.1: corruption protection, intervention logging, updates) with a
+  **safety-software inventory** (name/version/source availability on reasoned
+  request, Annex IV(m)). **Annex V EU Declaration of Conformity draft**
+  generator (form → printable/Word/text, clearly marked DRAFT).
+- **ISO 12100 risk register** — hazard, life phase, zone, hazardous
+  situation, severity × probability before/after, three-step risk-reduction
+  measures, residual-risk-to-instructions flag, safety function with required
+  PLr vs achieved PL (SISTEMA) pass/fail check. Seeded from extracted hazards
+  and in the demo; included in pack + CSV export.
+- **Standards register** — designation, title, edition, OJ citation status
+  (cited under Regulation / Directive only / not cited / pending), full/partial
+  application, withdrawn flag, with warnings (only OJ-cited-under-Regulation
+  standards give presumption, Art. 20). Seeded with EN ISO 12100, EN ISO
+  13849-1, EN 60204-1, EN ISO 14120 as examples to verify.
+- **Gap dashboard** — gaps grouped by Annex IV reference / traceability /
+  residual risk / standards, counts by status, residual-risk summary, and an
+  editable **owner + due date** per gap with overdue highlighting.
+- **Local persistence & auditability** — project auto-saves in **IndexedDB**
+  (browser-local, no backend) and restores on load; **project file
+  export/import (JSON)**; append-only **activity log with SHA-256 hash chain**
+  (document added, extraction approved/rejected, checklist change, risk row,
+  export, sign-off) with in-app chain verification; named **baseline
+  snapshots** with count diff vs current; New project/reset.
+- **Interchange** — CSV export of traceability matrix, risk register, Annex IV
+  checklist and standards register (Excel-compatible); **CSV requirements
+  import** (`id,title,text`, comma or semicolon). Evidence pack export as
+  **Markdown, Word (.doc) and print-to-PDF view**, gated by named human
+  sign-off; pack includes risk register, EHSR/cyber sections, standards,
+  DoC draft and activity log.
 - **Demo mode** — works fully offline with no API key, using local heuristic
   extraction. With a Gemini API key, extraction uses Gemini with structured
   JSON output and citation grounding, falling back to local mode on error.
@@ -127,27 +155,34 @@ evidencepack-mvp/
     │   ├── ingest.ts     # browser-local PDF (pdf.js) / DOCX (mammoth) parsing
     │   ├── extract.ts    # local heuristic extraction (demo mode)
     │   ├── gemini.ts     # Gemini extraction via @google/genai
-    │   ├── analysis.ts   # traceability links, checklist, completeness score
-    │   └── exportPack.ts # Markdown evidence pack generation + download
+    │   ├── analysis.ts   # traceability, Annex IV checklist, risk/PL helpers, score
+    │   ├── storage.ts    # IndexedDB persistence + project normalisation
+    │   ├── activity.ts   # SHA-256 hash-chained activity log
+    │   ├── csv.ts        # CSV import/export (Excel-compatible)
+    │   └── exportPack.ts # pack Markdown/HTML/Word/print + DoC draft text
     └── components/
         ├── Landing.tsx   # audit-sprint landing page (entry view)
-        ├── Dashboard.tsx
-        ├── Documents.tsx
-        ├── ExtractionReview.tsx
-        ├── Traceability.tsx
-        ├── Checklist.tsx
-        └── ExportPanel.tsx
+        ├── Dashboard.tsx / Documents.tsx / ExtractionReview.tsx
+        ├── Traceability.tsx  # suspect links + CSV export
+        ├── Checklist.tsx     # Annex IV A/B + EHSR + cybersecurity + software inventory
+        ├── RiskRegister.tsx  # ISO 12100 register + PLr/PL check
+        ├── Standards.tsx     # standards register + OJ warnings
+        ├── Gaps.tsx          # gap dashboard, owners/due dates
+        ├── Declaration.tsx   # Annex V DoC draft generator
+        ├── Activity.tsx      # log, snapshots, project file
+        └── ExportPanel.tsx   # sign-off-gated pack + CSV exports
 ```
 
 ## Roadmap
 
 - OCR for scanned PDFs; layout-aware citation anchors (page + paragraph)
   beyond the current page markers.
-- EHSR-by-EHSR mapping (Annex III) and harmonised-standards suggestions.
+- Standards monitoring with OJ alerts; multilingual DoC/instructions templates.
+- ReqIF export/import for Tier-2 customer exchange; FMEA module.
 - ISO 26262 / ASPICE evidence templates for automotive suppliers.
 - Fault-injection evidence module: generate and attach simulation-based
   verification evidence to requirements.
-- Multi-user review workflow, audit trail, and versioned technical files.
+- Cloud accounts, multi-user review workflow, roles and auditor share links.
 - Backend proxy for Gemini + EU data-residency deployment options.
 
 ## Disclaimer
@@ -155,6 +190,6 @@ evidencepack-mvp/
 EvidencePack is a working aid for preparing technical documentation. It is
 **not legal advice**, does not establish conformity, and its AI-extracted
 output requires review by a qualified person before use in any conformity
-assessment. The checklist is a simplification of Annex IV of Regulation (EU)
+assessment. The checklist paraphrases Annex IV of Regulation (EU)
 2023/1230; always verify against the official regulation text and applicable
 harmonised standards.

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { DocType, SourceDocument } from '../types';
 import { DOC_TYPE_LABELS, uid } from '../types';
 import { extractDocxText, extractPdfText, isDocx, isPdf } from '../services/ingest';
+import { parseRequirementsCsv } from '../services/csv';
+import type { ExtractedItem } from '../types';
 
 interface Props {
   documents: SourceDocument[];
@@ -12,6 +14,7 @@ interface Props {
   onExtract: () => void;
   extracting: boolean;
   geminiConfigured: boolean;
+  onImportRequirements: (items: ExtractedItem[], sourceName: string) => void;
 }
 
 function guessType(name: string, text: string): DocType {
@@ -27,7 +30,7 @@ function guessType(name: string, text: string): DocType {
 }
 
 export default function Documents({
-  documents, onAdd, onRemove, onRetag, onLoadDemo, onExtract, extracting, geminiConfigured,
+  documents, onAdd, onRemove, onRetag, onLoadDemo, onExtract, extracting, geminiConfigured, onImportRequirements,
 }: Props) {
   const [pasteName, setPasteName] = useState('');
   const [pasteText, setPasteText] = useState('');
@@ -83,6 +86,21 @@ export default function Documents({
     }]);
     setPasteName('');
     setPasteText('');
+  }
+
+  async function handleRequirementsCsv(file: File | undefined) {
+    if (!file) return;
+    const rows = parseRequirementsCsv(await file.text());
+    if (rows.length === 0) {
+      setFileErrors([`${file.name}: no requirements found (expected id,title,text columns).`]);
+      return;
+    }
+    onImportRequirements(rows.map((r) => ({
+      id: uid('item'), refId: r.refId, kind: 'requirement' as const,
+      title: r.title, detail: r.text, sourceDocId: 'csv-import',
+      sourceDocName: file.name, citation: r.text, status: 'approved' as const,
+      extractedBy: 'local' as const,
+    })), file.name);
   }
 
   return (
@@ -143,6 +161,19 @@ export default function Documents({
           <button className="btn" onClick={handlePaste} disabled={!pasteText.trim()}>Add document</button>
         </section>
       </div>
+
+      <section className="card">
+        <h3>Import requirements from CSV / Excel</h3>
+        <p className="muted">
+          CSV with <code>id,title,text</code> columns (semicolon-delimited Excel
+          exports also work). Imported requirements are added as approved items
+          and appear in extraction review and traceability.
+        </p>
+        <input type="file" accept=".csv,text/csv" onChange={(e) => {
+          void handleRequirementsCsv(e.target.files?.[0]);
+          e.target.value = '';
+        }} />
+      </section>
 
       <section className="card">
         <div className="row-between">
