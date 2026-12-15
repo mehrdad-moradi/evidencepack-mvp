@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Icon, { BrandMark } from './icons';
 import type { IconName } from './icons';
 
-export const CONTACT_EMAIL = 'm.moradi.1367@gmail.com';
+export const CONTACT_EMAIL = 'evidencepack@advancps.com';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/mehrdad-moradi/';
 
 /** Small inline LinkedIn mark (filled, currentColor). */
