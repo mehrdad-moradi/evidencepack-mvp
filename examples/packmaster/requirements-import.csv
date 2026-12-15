@@ -1,0 +1,11 @@
+id,title,text
+REQ-001,Emergency stop stopping time,The machine shall stop all hazardous motion within 200 ms after an emergency stop device is actuated.
+REQ-002,Sealing jaw surface temperature,The sealing jaw outer surface temperature shall not exceed 60 °C in normal operation or shall be guarded against contact.
+REQ-003,No automatic restart,The machine shall not restart automatically after a power interruption; a deliberate reset action shall be required.
+REQ-004,Interlocked film feed guards,Guards over the film feed rollers shall be interlocked so that opening a guard stops the rollers within one revolution.
+REQ-005,Noise emission,The noise emission at the operator position shall not exceed 78 dB(A).
+REQ-006,Performance level PL d,The control system shall achieve performance level PL d for the emergency stop and guard interlock functions.
+REQ-007,Lockable main switch,The machine shall provide a lockable main switch for safe isolation during maintenance.
+REQ-008,Authenticated software updates,"Software updates shall be authenticated, and safety-related parameters shall not change without a new validation."
+REQ-009,Intervention logging,The machine shall record safety-relevant interventions in a tamper-evident log.
+REQ-010,Cleanable pouch-contact parts,Pouch-contact parts shall be removable without tools for cleaning and shall withstand the listed cleaning agents.

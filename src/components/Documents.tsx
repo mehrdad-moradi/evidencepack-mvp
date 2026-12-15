@@ -124,6 +124,12 @@ export default function Documents({
       <div className="grid-2">
         <section className="card">
           <h3>Upload files</h3>
+          <div className="dropzone">
+            <strong>Drop files here or choose them below</strong>
+            <p className="muted small" style={{ margin: '0.25rem 0 0' }}>
+              PDF and DOCX are parsed locally in your browser. Try the sample
+              packs in <code>examples/</code> from the repository.
+            </p>
           <input
             type="file"
             multiple
@@ -134,6 +140,7 @@ export default function Documents({
               e.target.value = '';
             }}
           />
+          </div>
           {parsing && <p className="muted" role="status">Reading files locally...</p>}
           <h3 style={{ marginTop: '1.2rem' }}>Demo dataset</h3>
           <p className="muted">Four documents with deliberate gaps (no declaration, no drawings, two untested requirements).</p>
@@ -183,8 +190,17 @@ export default function Documents({
           </button>
         </div>
         {documents.length === 0 ? (
-          <p className="muted">No documents yet.</p>
+          <div className="empty-state">
+            <h3>No documents yet</h3>
+            <p>
+              Upload requirements, risk assessments and test reports — or load the
+              synthetic PackMaster demo to see extraction, traceability and gap
+              analysis with deliberate gaps.
+            </p>
+            <button className="btn primary" onClick={onLoadDemo}>Load demo dataset</button>
+          </div>
         ) : (
+          <div className="table-wrap">
           <table className="table">
             <thead><tr><th>Name</th><th>Type</th><th>Size</th><th>Origin</th><th /></tr></thead>
             <tbody>
@@ -208,6 +224,7 @@ export default function Documents({
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </section>
     </div>

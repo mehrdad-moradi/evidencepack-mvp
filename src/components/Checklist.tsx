@@ -24,7 +24,7 @@ export default function Checklist(p: Props) {
   const partBItems = p.checklist.filter((c) => c.definition.id.startsWith('iv-b-'));
 
   const renderItem = (c: ChecklistResult) => (
-    <article key={c.definition.id} className="card">
+    <article key={c.definition.id} className={`card check-item status-${c.status}`}>
       <div className="row-between">
         <h3>{c.definition.title}</h3>
         <span className={`badge cov-${c.status}`}>{c.status === 'covered' ? 'satisfied' : c.status}</span>

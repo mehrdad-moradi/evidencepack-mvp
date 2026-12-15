@@ -84,7 +84,11 @@ export default function RiskRegister({ risks, hazards, onChange }: Props) {
       </div>
 
       {risks.length === 0 && (
-        <p className="notice">No risk rows yet. Load the demo, seed from extracted hazards, or add a row manually.</p>
+        <div className="empty-state">
+          <h3>No risk rows yet</h3>
+          <p>Seed rows from extracted hazards, add one manually, or load the demo
+            dataset for a worked ISO 12100 register.</p>
+        </div>
       )}
 
       {risks.map((r) => {

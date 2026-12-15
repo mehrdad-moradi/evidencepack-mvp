@@ -97,7 +97,7 @@ export default function Gaps(p: Props) {
         By status: {Object.entries(byStatus).map(([s, n]) => `${s}: ${n}`).join(' · ') || 'none'}
       </p>
 
-      {gaps.length === 0 && <p className="notice">No open gaps detected. Review the checklist before declaring conformity.</p>}
+      {gaps.length === 0 && <p className="notice good">No open gaps detected. Review the checklist before declaring conformity.</p>}
 
       {groups.map((group) => (
         <section key={group} className="card">

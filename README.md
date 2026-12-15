@@ -13,15 +13,43 @@ The Machinery Regulation (EU) 2023/1230 applies from **20 January 2027** —
 EvidencePack helps small manufacturers prepare their technical documentation
 before that deadline without migrating to a heavyweight ALM suite.
 
+## Use cases & examples
+
+- **[`docs/use-cases.md`](docs/use-cases.md)** — six worked scenarios:
+  machinery OEM readiness for 20 January 2027, Tier-2 supplier evidence for
+  an OEM customer, partly completed machinery (Annex IV Part B),
+  retrofit/substantial modification, cybersecurity evidence for a connected
+  machine, and the fixed-price evidence audit sprint.
+- **[`examples/`](examples/README.md)** — ready-to-upload synthetic sample
+  packs: `examples/packmaster/` (requirements, risk assessment, test
+  report, instructions excerpt, requirements-import CSV, standards list)
+  and `examples/conveyor-retrofit/` (substantial-modification scenario),
+  with expected extraction counts and gaps. Fastest first look: open the
+  app and click **Load demo dataset**.
+
+## Screenshots
+
+<!-- TODO(owner): add screenshots of the landing page, dashboard and
+     traceability matrix here (e.g. docs/screenshots/dashboard.png) once
+     the contact email and branding are final. The landing page hero
+     currently uses a built-in HTML/CSS product preview instead of a
+     screenshot asset. -->
+
 ## Features
 
-- **Landing page** — entry view presenting the evidence audit-sprint offer
-  (problem, how it works, deliverables, pricing, FAQ) with "Try the demo"
-  and booking CTAs. The booking form builds a `mailto:` link; replace the
-  placeholder `hello@example.com` in `src/components/Landing.tsx`
-  (`CONTACT_EMAIL`) with the real contact address before publishing.
-  Hash routing: `#/` landing, `#/app/<view>` for app views.
-- **Dashboard** — completeness score, document/requirement/evidence/gap counts.
+- **Landing page** — entry view presenting the evidence audit-sprint offer:
+  hero with an HTML/CSS product preview, feature grid, use-case cards,
+  how-it-works, sprint deliverables, pricing cards, FAQ accordions and
+  booking form. The form builds a `mailto:` link; replace the placeholder
+  `hello@example.com` in `src/components/Landing.tsx` (`CONTACT_EMAIL`)
+  with the real contact address before publishing. Hash routing: `#/`
+  landing, `#/app/<view>` for app views.
+- **App shell** — dark grouped sidebar (Overview / Evidence / Compliance /
+  Project) with live count badges and a completeness ring, collapsible on
+  mobile; top strip with extraction-mode badge and a Project menu (load
+  demo, export/import project file, new project); toast confirmations.
+- **Dashboard** — completeness ring, KPI cards, Annex IV and traceability
+  distribution bars, top gaps, recent activity, examples/use-cases card.
 - **Document intake** — upload **PDF** (text extracted locally in the browser
   with pdf.js, page count shown, page markers kept in the text), **DOCX**
   (extracted locally with mammoth), `.txt` / `.md` / `.csv` / `.json`, paste
@@ -143,10 +171,16 @@ evidencepack-mvp/
 ├── vite.config.ts
 ├── tsconfig.json
 ├── .env.example          # Gemini key template (copy to .env)
+├── docs/
+│   └── use-cases.md      # six worked scenarios (OEM, Tier-2, Part B, retrofit, cyber, sprint)
+├── examples/
+│   ├── README.md         # how to load the samples + expected counts/gaps
+│   ├── packmaster/       # requirements, risk, tests, instructions, CSVs (synthetic)
+│   └── conveyor-retrofit/ # substantial-modification sample pack (synthetic)
 └── src/
     ├── main.tsx          # entry point
-    ├── App.tsx           # shell, navigation, state
-    ├── styles.css
+    ├── App.tsx           # shell (sidebar/topbar), navigation, state
+    ├── styles.css        # design system (slate + teal, print styles)
     ├── types.ts          # shared types
     ├── data/
     │   ├── demo.ts       # synthetic demo dataset
@@ -161,6 +195,7 @@ evidencepack-mvp/
     │   ├── csv.ts        # CSV import/export (Excel-compatible)
     │   └── exportPack.ts # pack Markdown/HTML/Word/print + DoC draft text
     └── components/
+        ├── icons.tsx     # inline SVG icon set + score ring (no icon dependency)
         ├── Landing.tsx   # audit-sprint landing page (entry view)
         ├── Dashboard.tsx / Documents.tsx / ExtractionReview.tsx
         ├── Traceability.tsx  # suspect links + CSV export

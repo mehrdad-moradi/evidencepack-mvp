@@ -1,4 +1,5 @@
-import type { ExtractedItem } from '../types';
+import type { ExtractedItem, View } from '../types';
+import Icon from './icons';
 import { coverageFor } from '../services/analysis';
 import { downloadCsv } from '../services/csv';
 
@@ -8,6 +9,7 @@ interface Props {
   suspectLinks: string[];
   onToggleLink: (requirementId: string, evidenceId: string) => void;
   onConfirmSuspect: (requirementId: string, evidenceId: string) => void;
+  onNavigate?: (view: View) => void;
 }
 
 export function traceabilityCsvRows(items: ExtractedItem[], links: Record<string, string[]>, suspectLinks: string[] = []) {
@@ -24,7 +26,7 @@ export function traceabilityCsvRows(items: ExtractedItem[], links: Record<string
   ];
 }
 
-export default function Traceability({ items, links, suspectLinks, onToggleLink, onConfirmSuspect }: Props) {
+export default function Traceability({ items, links, suspectLinks, onToggleLink, onConfirmSuspect, onNavigate }: Props) {
   const requirements = items.filter((i) => i.kind === 'requirement' && i.status !== 'rejected');
   const evidence = items.filter((i) => i.kind === 'evidence' && i.status !== 'rejected');
 
@@ -32,7 +34,17 @@ export default function Traceability({ items, links, suspectLinks, onToggleLink,
     return (
       <div>
         <h2>Traceability matrix</h2>
-        <p className="muted">No requirements yet. Run extraction first.</p>
+        <div className="empty-state">
+          <div className="empty-icon"><Icon name="traceability" size={26} /></div>
+          <h3>No requirements yet</h3>
+          <p>Run extraction on your documents first — requirements and evidence
+            will be linked here automatically, then adjusted by you.</p>
+          {onNavigate && (
+            <button className="btn primary" onClick={() => onNavigate('documents')}>
+              Go to documents
+            </button>
+          )}
+        </div>
       </div>
     );
   }
@@ -46,7 +58,15 @@ export default function Traceability({ items, links, suspectLinks, onToggleLink,
         evidence reports a pass, “partial” when evidence exists without a clear pass, and
         “missing” when nothing is linked.
       </p>
-      <section className="card">
+      <div className="actions-row">
+        <button className="btn" onClick={() => downloadCsv('traceability-matrix.csv', traceabilityCsvRows(items, links, suspectLinks))}>
+          Export CSV (Excel)
+        </button>
+        {suspectLinks.length > 0 && (
+          <span className="badge cov-partial">{suspectLinks.length} suspect link{suspectLinks.length === 1 ? '' : 's'} to re-confirm</span>
+        )}
+      </div>
+      <section className="card table-wrap">
         <table className="table">
           <thead>
             <tr><th>Requirement</th><th>Status</th><th>Linked evidence</th><th>Edit links</th></tr>

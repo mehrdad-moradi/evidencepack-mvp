@@ -28,6 +28,8 @@ import Declaration from './components/Declaration';
 import Activity from './components/Activity';
 import ExportPanel from './components/ExportPanel';
 import Landing from './components/Landing';
+import Icon, { BrandMark, ScoreRing } from './components/icons';
+import type { IconName } from './components/icons';
 
 const APP_VIEWS: View[] = [
   'dashboard', 'documents', 'extraction', 'traceability', 'checklist',
@@ -41,19 +43,48 @@ function viewFromHash(): View {
   return APP_VIEWS.includes(candidate) ? candidate : 'landing';
 }
 
-const NAV: { view: View; label: string }[] = [
-  { view: 'dashboard', label: 'Dashboard' },
-  { view: 'documents', label: 'Documents' },
-  { view: 'extraction', label: 'Extraction' },
-  { view: 'traceability', label: 'Traceability' },
-  { view: 'checklist', label: 'Checklist' },
-  { view: 'risk', label: 'Risk register' },
-  { view: 'standards', label: 'Standards' },
-  { view: 'gaps', label: 'Gaps' },
-  { view: 'declaration', label: 'DoC draft' },
-  { view: 'activity', label: 'Activity' },
-  { view: 'export', label: 'Export' },
+interface NavItem { view: View; label: string; icon: IconName }
+const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
+  {
+    label: 'Overview',
+    items: [
+      { view: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
+      { view: 'gaps', label: 'Gap dashboard', icon: 'gaps' },
+    ],
+  },
+  {
+    label: 'Evidence',
+    items: [
+      { view: 'documents', label: 'Documents', icon: 'documents' },
+      { view: 'extraction', label: 'Extraction review', icon: 'extraction' },
+      { view: 'traceability', label: 'Traceability', icon: 'traceability' },
+    ],
+  },
+  {
+    label: 'Compliance',
+    items: [
+      { view: 'checklist', label: 'Annex IV checklist', icon: 'checklist' },
+      { view: 'risk', label: 'Risk register', icon: 'risk' },
+      { view: 'standards', label: 'Standards', icon: 'standards' },
+      { view: 'declaration', label: 'DoC draft', icon: 'declaration' },
+    ],
+  },
+  {
+    label: 'Project',
+    items: [
+      { view: 'export', label: 'Export pack', icon: 'export' },
+      { view: 'activity', label: 'Activity & snapshots', icon: 'activity' },
+    ],
+  },
 ];
+const VIEW_LABELS: Record<View, string> = {
+  landing: 'Audit sprint', dashboard: 'Dashboard', documents: 'Documents',
+  extraction: 'Extraction review', traceability: 'Traceability',
+  checklist: 'Annex IV checklist', risk: 'Risk register',
+  standards: 'Standards register', gaps: 'Gap dashboard',
+  declaration: 'Declaration of Conformity draft',
+  activity: 'Activity & snapshots', export: 'Export evidence pack',
+};
 
 export default function App() {
   const [view, setViewState] = useState<View>(() => viewFromHash());
@@ -62,6 +93,7 @@ export default function App() {
   const [savedNote, setSavedNote] = useState('not saved yet.');
   const [extracting, setExtracting] = useState(false);
   const [notice, setNotice] = useState('');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const geminiConfigured = isGeminiConfigured();
   const logQueue = useRef<Promise<void>>(Promise.resolve());
   const projectRef = useRef(project);
@@ -69,9 +101,16 @@ export default function App() {
 
   function setView(next: View) {
     setViewState(next);
+    setSidebarOpen(false);
     const hash = next === 'landing' ? '#/' : `#/app/${next}`;
     if (window.location.hash !== hash) window.location.hash = hash;
   }
+
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(''), 7000);
+    return () => clearTimeout(t);
+  }, [notice]);
 
   useEffect(() => {
     const onHashChange = () => setViewState(viewFromHash());
@@ -244,38 +283,179 @@ export default function App() {
     }
   }
 
+  const pendingCount = project.items.filter((i) => i.status === 'pending').length;
+  const navBadges: Partial<Record<View, { count: number; alert?: boolean }>> = {
+    documents: { count: project.documents.length },
+    extraction: { count: pendingCount, alert: pendingCount > 0 },
+    gaps: { count: counts.checklistGaps, alert: counts.checklistGaps > 0 },
+    traceability: { count: counts.suspectLinks, alert: counts.suspectLinks > 0 },
+    risk: { count: project.risks.length },
+    standards: { count: project.standards.length },
+  };
+
+  function exportProjectFile() {
+    downloadText('evidencepack-project.json', JSON.stringify(project, null, 2), 'application/json');
+    log('project-exported', 'Project file (JSON) downloaded');
+  }
+
+  function newProject() {
+    if (!window.confirm('Start a new empty project? Export the current project file first if you need it.')) return;
+    const actor = project.actor;
+    setProject({ ...emptyProject(), actor });
+    clearProject();
+    setNotice('New empty project started.');
+    setView('dashboard');
+  }
+
+  function closeProjectMenu(e: React.SyntheticEvent) {
+    e.currentTarget.closest('details')?.removeAttribute('open');
+  }
+
+  const toast = notice && view !== 'landing' ? (
+    <div className="toast" role="status">
+      <Icon name="check" size={18} className="toast-icon" />
+      <span>{notice}</span>
+      <button type="button" aria-label="Dismiss notification" onClick={() => setNotice('')}>
+        <Icon name="close" size={16} />
+      </button>
+    </div>
+  ) : null;
+
+  if (view === 'landing') {
+    return (
+      <div className="app">
+        <header className="topbar">
+          <button type="button" className="brand" onClick={() => setView('landing')} aria-label="EvidencePack home">
+            <BrandMark size={32} />
+            <span>EvidencePack</span>
+          </button>
+          <nav aria-label="Landing">
+            <a className="nav-btn" href="#use-cases" style={{ textDecoration: 'none' }}>Use cases</a>
+            <a className="nav-btn" href="#pricing" style={{ textDecoration: 'none' }}>Pricing</a>
+            <button type="button" className="nav-btn" onClick={() => setView('dashboard')}>Open the app</button>
+            <button type="button" className="nav-btn cta" onClick={loadDemo}>Try the demo</button>
+          </nav>
+        </header>
+        <main className="container wide">
+          <Landing onTryDemo={loadDemo} onOpenApp={() => setView('dashboard')} />
+        </main>
+        <footer className="footer">
+          EvidencePack MVP — working aid for technical-file preparation. Not legal advice.
+          AI outputs require qualified human review before use in a conformity assessment.
+        </footer>
+        {toast}
+      </div>
+    );
+  }
+
   return (
     <div className="app">
-      <header className="topbar">
-        <div className="brand" onClick={() => setView('landing')}>
-          <span className="brand-mark">EP</span>
-          <span>EvidencePack</span>
-        </div>
-        <nav>
-          <button
-            className={view === 'landing' ? 'nav-btn active' : 'nav-btn'}
-            onClick={() => setView('landing')}
-          >
-            Audit sprint
-          </button>
-          {NAV.map((n) => (
-            <button
-              key={n.view}
-              className={view === n.view ? 'nav-btn active' : 'nav-btn'}
-              onClick={() => setView(n.view)}
-            >
-              {n.label}
-            </button>
-          ))}
-        </nav>
-      </header>
-
-      <main className="container">
-        {notice && view !== 'landing' && <p className="notice" role="status">{notice}</p>}
-
-        {view === 'landing' && (
-          <Landing onTryDemo={loadDemo} onOpenApp={() => setView('dashboard')} />
+      <div className="shell">
+        {sidebarOpen && (
+          <button type="button" className="sidebar-scrim" aria-label="Close navigation"
+            onClick={() => setSidebarOpen(false)} />
         )}
+        <aside className={`sidebar${sidebarOpen ? ' open' : ''}`} aria-label="Application">
+          <button type="button" className="sidebar-brand" onClick={() => setView('landing')}>
+            <BrandMark size={36} />
+            <span>
+              <span className="brand-name">EvidencePack</span>
+              <span className="brand-sub" style={{ display: 'block' }}>Technical file copilot</span>
+            </span>
+          </button>
+          <div className="sidebar-score">
+            <ScoreRing score={score} size={62} stroke={7} dark />
+            <div className="score-meta">
+              <strong>Completeness</strong>
+              <span>
+                {counts.checklistSatisfied} of {checklist.length} Annex IV points satisfied
+                {counts.checklistGaps > 0 ? ` · ${counts.checklistGaps} gap${counts.checklistGaps === 1 ? '' : 's'}` : ''}
+              </span>
+            </div>
+          </div>
+          <nav aria-label="Primary">
+            {NAV_GROUPS.map((group) => (
+              <div className="nav-group" key={group.label}>
+                <p className="nav-group-label">{group.label}</p>
+                {group.items.map((n) => {
+                  const badge = navBadges[n.view];
+                  return (
+                    <button
+                      key={n.view}
+                      type="button"
+                      className={view === n.view ? 'nav-item active' : 'nav-item'}
+                      aria-current={view === n.view ? 'page' : undefined}
+                      onClick={() => setView(n.view)}
+                    >
+                      <Icon name={n.icon} size={18} />
+                      {n.label}
+                      {badge && badge.count > 0 && (
+                        <span className={`nav-badge${badge.alert ? ' alert' : ''}`}>{badge.count}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+            <div className="nav-group">
+              <p className="nav-group-label">Offer</p>
+              <button type="button" className="nav-item" onClick={() => setView('landing')}>
+                <Icon name="landing" size={18} />
+                Audit sprint
+              </button>
+            </div>
+          </nav>
+          <div className="sidebar-foot">
+            <span className="saved-dot">●</span> Auto-saves in this browser — {savedNote}
+            <br />
+            {geminiConfigured ? 'Gemini extraction enabled' : 'Demo mode: local extraction, no API key'}
+          </div>
+        </aside>
+
+        <div className="main-column">
+          <div className="app-topstrip">
+            <button type="button" className="menu-btn" aria-label="Open navigation"
+              aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}>
+              <Icon name="menu" size={20} />
+            </button>
+            <span className="crumb">EvidencePack&nbsp;/&nbsp;<strong>{VIEW_LABELS[view]}</strong></span>
+            <span className="spacer" />
+            <span className={`mode-badge ${geminiConfigured ? 'gemini' : 'demo'}`}>
+              {geminiConfigured ? 'Gemini extraction' : 'Local demo mode'}
+            </span>
+            <details className="project-menu">
+              <summary aria-haspopup="menu">
+                <Icon name="folder" size={16} /> Project
+              </summary>
+              <div className="project-menu-panel" role="menu">
+                <button type="button" role="menuitem" onClick={(e) => { closeProjectMenu(e); loadDemo(); }}>
+                  <Icon name="extraction" size={16} /> Load demo dataset
+                </button>
+                <button type="button" role="menuitem" onClick={(e) => { closeProjectMenu(e); exportProjectFile(); }}>
+                  <Icon name="export" size={16} /> Export project file (JSON)
+                </button>
+                <label role="menuitem">
+                  <Icon name="documents" size={16} /> Import project file
+                  <input
+                    type="file" accept=".json,application/json" hidden
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void importProjectFile(f);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+                <hr />
+                <button type="button" role="menuitem" className="danger-item" onClick={(e) => { closeProjectMenu(e); newProject(); }}>
+                  <Icon name="refresh" size={16} /> New empty project
+                </button>
+                <p className="menu-note">Work is stored only in this browser (IndexedDB).</p>
+              </div>
+            </details>
+          </div>
+
+          <main className="container">
+            <div className="view">
         {view === 'dashboard' && (
           <Dashboard
             documents={project.documents}
@@ -285,6 +465,10 @@ export default function App() {
             geminiConfigured={geminiConfigured}
             onNavigate={setView}
             onLoadDemo={loadDemo}
+            links={project.links}
+            suspectLinks={project.suspectLinks}
+            risks={project.risks}
+            activity={project.activity}
           />
         )}
         {view === 'documents' && (
@@ -316,6 +500,7 @@ export default function App() {
             onReview={reviewItem}
             onEditTitle={(id, title) => editItem(id, 'title', title)}
             onEditDetail={(id, detail) => editItem(id, 'detail', detail)}
+            onNavigate={setView}
           />
         )}
         {view === 'traceability' && (
@@ -328,6 +513,7 @@ export default function App() {
               patch({ suspectLinks: project.suspectLinks.filter((k) => k !== `${reqId}:${evId}`) });
               log('suspect-link-confirmed', `${reqId} : ${evId}`);
             }}
+            onNavigate={setView}
           />
         )}
         {view === 'checklist' && (
@@ -405,17 +591,9 @@ export default function App() {
               });
               log('snapshot', name);
             }}
-            onExportProject={() => {
-              downloadText('evidencepack-project.json', JSON.stringify(project, null, 2), 'application/json');
-              log('project-exported', 'Project file (JSON) downloaded');
-            }}
+            onExportProject={exportProjectFile}
             onImportProject={importProjectFile}
-            onNewProject={() => {
-              const actor = project.actor;
-              setProject({ ...emptyProject(), actor });
-              clearProject();
-              setNotice('New empty project started.');
-            }}
+            onNewProject={newProject}
             savedNote={savedNote}
           />
         )}
@@ -437,12 +615,16 @@ export default function App() {
             onExported={(what, signOffName) => log('export-signoff', `${what} signed off by ${signOffName}`)}
           />
         )}
-      </main>
+            </div>
+          </main>
 
-      <footer className="footer">
+          <footer className="footer">
         EvidencePack MVP — working aid for technical-file preparation. Not legal advice.
-        AI outputs require qualified human review before use in a conformity assessment.
-      </footer>
+            AI outputs require qualified human review before use in a conformity assessment.
+          </footer>
+        </div>
+      </div>
+      {toast}
     </div>
   );
 }

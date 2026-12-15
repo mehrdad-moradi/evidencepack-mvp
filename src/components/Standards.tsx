@@ -88,7 +88,13 @@ export default function Standards({ standards, onChange }: Props) {
           </article>
         );
       })}
-      {standards.length === 0 && <p className="notice">No standards registered yet.</p>}
+      {standards.length === 0 && (
+        <div className="empty-state">
+          <h3>No standards registered yet</h3>
+          <p>Add each harmonised standard you apply, with its edition and Official
+            Journal citation status under Regulation (EU) 2023/1230.</p>
+        </div>
+      )}
     </div>
   );
 }

@@ -96,6 +96,7 @@ export default function ExportPanel(p: Props) {
           </button>
         </div>
         {!canExport && <p className="muted">Enter a reviewer name and tick the confirmation to enable export.</p>}
+        {canExport && <p className="notice good" style={{ marginTop: '0.8rem', marginBottom: 0 }}>Ready to export — the sign-off will be recorded in the hash-chained activity log.</p>}
       </section>
 
       <section className="card">

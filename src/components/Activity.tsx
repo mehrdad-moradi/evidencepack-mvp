@@ -54,9 +54,7 @@ export default function Activity(p: Props) {
               onChange={(e) => { const f = e.target.files?.[0]; if (f) p.onImportProject(f); e.target.value = ''; }}
             />
           </label>
-          <button className="btn danger" onClick={() => {
-            if (window.confirm('Start a new empty project? Export the current project file first if you need it.')) p.onNewProject();
-          }}>New project</button>
+          <button className="btn danger" onClick={p.onNewProject}>New project</button>
         </div>
       </section>
 
